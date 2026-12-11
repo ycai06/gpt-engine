@@ -1,0 +1,38 @@
+# GPT Engine
+
+**Which training setup reaches the same validation loss first?** This project follows an 891,648-parameter byte-level Transformer from a single prediction through backpropagation, custom CUDA kernels and a timed training experiment on one RTX 5080.
+
+In 16 short training runs, **batch 8 with FP32 reached the target first on all four seeds**. Batch 32 processed more bytes per second in a separate throughput test. Each optimizer update also consumed four times as much text. The choice depends on what you measure.
+
+![Each dot shows one run. Batch 8 FP32 had the lowest median at 0.727 seconds, followed by batch 8 BF16 at 0.806, batch 32 FP32 at 0.942 and batch 32 BF16 at 1.011.](reports/time-to-loss.svg)
+
+[Walk through one update](WALKTHROUGH.md) · [Inspect the timed trials](reports/TIME_TO_LOSS.md) · [Compare CUDA kernels](reports/TRAINING.md) · [Run the experiments](REPRODUCE.md)
+
+## Verify the evidence in a clean checkout
+
+Python 3.11+ is enough for these checks. They read the committed measurements offline.
+
+```sh
+python3 -m engine.verify
+python3 -m unittest discover -s tests -p test_evidence.py
+```
+
+The [verifier](engine/verify.py) checks file digests, compares the 1,000-step loss curves with the logged validation checkpoints, recomputes throughput from five timings per configuration, and checks coverage and first crossings in the precision studies. These checks establish internal consistency. Independently measuring speed requires hardware.
+
+## Try one step on a CPU
+
+With PyTorch installed, run `python3 -m engine.walkthrough`. It uses the four bytes in **KING**, prints input and target IDs, and shows how one optimizer update changes loss. No downloads or GPU required after installation.
+
+## Three questions, three experiments
+
+| Question | Design | Observed result |
+|---|---|---|
+| [Can custom kernels follow the reference training trajectory?](reports/TRAINING.md) | Three 1,000-update runs on identical sampled data. Check forward values, parameter gradients and resumed training. | Final validation losses differed by less than 0.000005 nats per byte. |
+| [Which implementation processes the most targets?](reports/benchmark/) | Twelve FP32 configurations, repeated updates on preloaded synthetic data. | Compiled PyTorch with graph replay led at 1.21M targets/s. The fastest custom configuration reached 854k. |
+| [Does mixed precision help?](reports/PRECISION.md) | Four matched seeds at each of three batch and update budgets, plus the separate time-to-loss experiment. | BF16 reduced peak allocated memory. FP32 reached the chosen target sooner in this pilot. |
+
+The training loop uses PyTorch embeddings, linear layers, loss and AdamW. The [CUDA forward](cuda/forward.cu) and [backward](cuda/backward.cu) implementations cover LayerNorm, causal attention and GELU. The [Python bridge](engine/ops.py) validates tensor storage and launches on the active CUDA stream. The precision experiments use the reference PyTorch path.
+
+## Scope
+
+One desktop GPU, a small model, and one contiguous Shakespeare split. Validation windows are reused and the target was selected after exploratory runs. This is a systems exercise with AI-assisted development. It does not establish a universal batch size, text quality, or speedup. The corpus and model weights are excluded from this repository.

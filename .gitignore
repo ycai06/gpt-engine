@@ -1,0 +1,23 @@
+.venv/
+build/
+runs/
+data/*.txt
+__pycache__/
+.ruff_cache/
+.pytest_cache/
+*.py[cod]
+*.pt
+*.so
+*.env
+.env*
+*.safetensors
+reports/new-*
+reports/my-*
+runs-new*.jsonl
+
+# Local exploratory timings outside the published benchmark matrix
+/reports/bench-compiled*.json
+/reports/bench-reference*.json
+/reports/bench-cuda*.json
+/reports/graph-cuda.json
+/reports/tests.log

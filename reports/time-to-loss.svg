@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="304" viewBox="0 0 840 304">
+<title>Time until validation loss reaches 3.0 nats per byte</title>
+<rect width="840" height="304" fill="#000000" rx="12"/>
+<g font-family="Arial, sans-serif" fill="#FFFFFF">
+<text x="25" y="35" font-size="20" font-weight="bold">Time to validation loss ≤ 3.0</text>
+<text x="25" y="59" font-size="14" fill="#BDBDBD">Seconds including sampling and validation  ·  Four seeds per setting  ·  Lower is better</text>
+<text x="815" y="88" font-size="13" text-anchor="end">Median</text>
+<path d="M215.0 95 V265" stroke="#303030"/><text x="215.0" y="285" text-anchor="middle" font-size="13" fill="#BDBDBD">0.6</text>
+<path d="M305.0 95 V265" stroke="#303030"/><text x="305.0" y="285" text-anchor="middle" font-size="13" fill="#BDBDBD">0.7</text>
+<path d="M395.00000000000006 95 V265" stroke="#303030"/><text x="395.00000000000006" y="285" text-anchor="middle" font-size="13" fill="#BDBDBD">0.8</text>
+<path d="M485.00000000000006 95 V265" stroke="#303030"/><text x="485.00000000000006" y="285" text-anchor="middle" font-size="13" fill="#BDBDBD">0.9</text>
+<path d="M575.0 95 V265" stroke="#303030"/><text x="575.0" y="285" text-anchor="middle" font-size="13" fill="#BDBDBD">1.0</text>
+<path d="M665.0000000000001 95 V265" stroke="#303030"/><text x="665.0000000000001" y="285" text-anchor="middle" font-size="13" fill="#BDBDBD">1.1</text>
+<text x="25" y="118" font-size="16">Batch 8  ·  FP32</text>
+<path d="M310.06415869969715 113 H330.96278509965487" stroke="#808080" stroke-width="2"/>
+<circle cx="310.06415869969715" cy="102.5" r="3.3" fill="#FFFFFF"><title>Seed 2030, 0.7056 s</title></circle>
+<circle cx="330.96278509965487" cy="109.5" r="3.3" fill="#FFFFFF"><title>Seed 2031, 0.7288 s</title></circle>
+<circle cx="329.525799199655" cy="116.5" r="3.3" fill="#FFFFFF"><title>Seed 2032, 0.7273 s</title></circle>
+<circle cx="328.2001882997065" cy="123.5" r="3.3" fill="#FFFFFF"><title>Seed 2033, 0.7258 s</title></circle>
+<text x="815" y="118" text-anchor="end" font-size="16" font-family="monospace">0.727 s</text>
+<text x="25" y="162" font-size="16">Batch 8  ·  BF16</text>
+<path d="M316.473387199585 157 H405.54176840014406" stroke="#808080" stroke-width="2"/>
+<circle cx="316.473387199585" cy="146.5" r="3.3" fill="#FFFFFF"><title>Seed 2030, 0.7127 s</title></circle>
+<circle cx="405.54176840014406" cy="153.5" r="3.3" fill="#FFFFFF"><title>Seed 2031, 0.8117 s</title></circle>
+<circle cx="404.7099821001211" cy="160.5" r="3.3" fill="#FFFFFF"><title>Seed 2032, 0.8108 s</title></circle>
+<circle cx="396.0745217001204" cy="167.5" r="3.3" fill="#FFFFFF"><title>Seed 2033, 0.8012 s</title></circle>
+<text x="815" y="162" text-anchor="end" font-size="16" font-family="monospace">0.806 s</text>
+<text x="25" y="206" font-size="16">Batch 32  ·  FP32</text>
+<path d="M418.97315060004985 201 H532.9702601002282" stroke="#808080" stroke-width="2"/>
+<circle cx="418.97315060004985" cy="190.5" r="3.3" fill="#FFFFFF"><title>Seed 2030, 0.8266 s</title></circle>
+<circle cx="532.9702601002282" cy="197.5" r="3.3" fill="#FFFFFF"><title>Seed 2031, 0.9533 s</title></circle>
+<circle cx="519.3514925003001" cy="204.5" r="3.3" fill="#FFFFFF"><title>Seed 2032, 0.9382 s</title></circle>
+<circle cx="525.7975939998687" cy="211.5" r="3.3" fill="#FFFFFF"><title>Seed 2033, 0.9453 s</title></circle>
+<text x="815" y="206" text-anchor="end" font-size="16" font-family="monospace">0.942 s</text>
+<text x="25" y="250" font-size="16">Batch 32  ·  BF16</text>
+<path d="M444.9592879996999 245 H618.7945867998678" stroke="#808080" stroke-width="2"/>
+<circle cx="444.9592879996999" cy="234.5" r="3.3" fill="#FFFFFF"><title>Seed 2030, 0.8555 s</title></circle>
+<circle cx="588.9147037995826" cy="241.5" r="3.3" fill="#FFFFFF"><title>Seed 2031, 1.0155 s</title></circle>
+<circle cx="581.5655431998493" cy="248.5" r="3.3" fill="#FFFFFF"><title>Seed 2032, 1.0073 s</title></circle>
+<circle cx="618.7945867998678" cy="255.5" r="3.3" fill="#FFFFFF"><title>Seed 2033, 1.0487 s</title></circle>
+<text x="815" y="250" text-anchor="end" font-size="16" font-family="monospace">1.011 s</text>
+</g></svg>

@@ -1,0 +1,22 @@
+{
+  "cuda_graph": false,
+  "fused_adamw": false,
+  "mode": "compiled",
+  "gpu": "NVIDIA GeForce RTX 5080",
+  "torch": "2.11.0+cu130",
+  "fp32": true,
+  "batch": 8,
+  "tokens_per_sequence": 128,
+  "steps_per_trial": 30,
+  "warmup_sec": 0.8820507180003005,
+  "step_sec": [
+    0.004685923200001222,
+    0.004640639900010986,
+    0.004666122466657422,
+    0.004819907333330775,
+    0.0047270903666685625
+  ],
+  "tokens_per_sec": 218526.84226658536,
+  "peak_allocated_bytes": 126759424,
+  "last_loss": 0.07083851844072342
+}

@@ -1,0 +1,3 @@
+*.csv -text
+reports/** -text
+reports/curves.csv whitespace=cr-at-eol

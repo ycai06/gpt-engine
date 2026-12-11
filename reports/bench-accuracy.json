@@ -1,0 +1,22 @@
+{
+  "reference": {
+    "loss": 5.716854572296143,
+    "logits_max_abs": 0.0,
+    "gradients_max_abs": 0.0
+  },
+  "cuda": {
+    "loss": 5.716854572296143,
+    "logits_max_abs": 8.344650268554688e-07,
+    "gradients_max_abs": 1.862645149230957e-09
+  },
+  "cuda-cached": {
+    "loss": 5.716854572296143,
+    "logits_max_abs": 8.344650268554688e-07,
+    "gradients_max_abs": 2.3283064365386963e-09
+  },
+  "compiled": {
+    "loss": 5.716855049133301,
+    "logits_max_abs": 1.0728836059570312e-06,
+    "gradients_max_abs": 1.862645149230957e-09
+  }
+}
