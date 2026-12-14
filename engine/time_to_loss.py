@@ -85,7 +85,7 @@ def run(output):
                 print(json.dumps(trial, allow_nan=False), file=stream, flush=True)
 
 
-def report(path):
+def load_trials(path):
     header, *rows = [json.loads(line) for line in path.read_text().splitlines()]
     expected = {(s, b, m) for s in range(2030, 2034) for b, m in MODES}
     if (
@@ -107,17 +107,26 @@ def report(path):
             or any(
                 o["step"] != i * INTERVAL
                 or not math.isfinite(o["validation"])
+                or not math.isfinite(o["seconds"])
                 or not 0 < o["training_seconds"] <= o["seconds"]
                 for i, o in enumerate(obs, 1)
             )
         ):
             raise ValueError("Unexpected observation")
+        for prev, cur in zip(obs, obs[1:]):
+            if any(cur[k] <= prev[k] for k in ("seconds", "training_seconds")):
+                raise ValueError("Non-increasing elapsed time")
         if any(o["validation"] <= TARGET for o in obs[:-1]) or r["reached"] != (
             obs[-1]["validation"] <= TARGET
         ):
             raise ValueError("Incorrect first crossing")
         if not r["reached"] and obs[-1]["step"] != LIMIT:
             raise ValueError("Early termination")
+    return rows
+
+
+def report(path):
+    rows = load_trials(path)
     summary = []
     for size, mixed in MODES:
         trials = [t for t in rows if (t["batch_size"], t["bf16"]) == (size, mixed)]

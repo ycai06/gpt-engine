@@ -45,9 +45,9 @@ class GPT(nn.Module):
         b, t = ids.shape
         if not 0 < t <= self.cfg.context or b < 1:
             raise ValueError("Invalid batch size or sequence exceeds model context")
-        if backend not in ("reference", "cuda", "cuda-cached"):
+        if backend not in ("reference", "cuda", "cuda-cached", "flash", "sdpa"):
             raise ValueError("Unknown backend")
-        custom = backend != "reference"
+        custom = backend in ("cuda", "cuda-cached")
 
         def tap(label, value):
             if trace is not None:
@@ -70,7 +70,13 @@ class GPT(nn.Module):
                 p.reshape(b, t, self.cfg.heads, -1).transpose(1, 2).contiguous()
                 for p in packed.chunk(3, dim=-1)
             )
-            if backend == "cuda-cached":
+            if backend == "flash":
+                from .flash import attention
+
+                attended = attention(q, k, v)
+            elif backend == "sdpa":
+                attended = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+            elif backend == "cuda-cached":
                 attended = ops.CachedAttention.apply(q, k, v)
             elif custom:
                 attended = ops.attention(q, k, v)

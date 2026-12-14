@@ -30,3 +30,18 @@ python3 -m engine.plot_runs
 ```
 
 The [raw file](time-to-loss.jsonl) includes hardware metadata, every validation observation and cumulative elapsed time. The plot command regenerates the tracked SVG from those observations.
+
+## Does the target change who wins?
+
+Batch 8 FP32 had the lowest median wall time at all 11 targets from 4.0 to 3.0 in increments of 0.1. Individual seeds tell a more varied story. At 3.8, batch 8 FP32 took 244 ms at the median versus 291 ms for batch 32 FP32, yet each won two seeds. At 3.0, batch 8 FP32 won all four.
+
+This exploratory replay reuses the same 16 runs. Each time comes from the first recorded checkpoint at or below a target. Moving the target slightly can move a crossing by a full ten-step interval. The runs stopped at 3.0, so lower targets are unavailable.
+
+Run the full sweep or select targets and exclude validation time with Python alone.
+
+```sh
+python3 -m engine.sensitivity reports/time-to-loss.jsonl
+python3 -m engine.sensitivity reports/time-to-loss.jsonl --targets 3.8 3.0 --training-only
+```
+
+Cells show median seconds followed by outright wins in parentheses. A tie awards no win. If one configuration misses a target, the comparison excludes that seed for all four configurations at that target.

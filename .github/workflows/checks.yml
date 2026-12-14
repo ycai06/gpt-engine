@@ -12,6 +12,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m engine.verify
+      - run: python -m engine.verify_flash
       - run: python -m unittest discover -s tests -p test_evidence.py
   cpu:
     runs-on: ubuntu-latest

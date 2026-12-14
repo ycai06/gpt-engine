@@ -70,7 +70,9 @@ def train(
         raise ValueError("Checkpoint accumulation differs from requested accumulation")
     backend = backend or (state or {}).get("backend", "reference")
     accumulation = (state or {}).get("accumulation", 1) if accumulation is None else accumulation
-    if accumulation < 1 or (backend.startswith("cuda") and device != "cuda"):
+    if accumulation < 1 or (
+        (backend.startswith("cuda") or backend == "flash") and device != "cuda"
+    ):
         raise ValueError("Positive accumulation required and custom backend requires CUDA")
     if state and fused is not None and fused != state.get("fused_adamw", False):
         raise ValueError("Checkpoint uses a different AdamW implementation")
@@ -148,7 +150,9 @@ if __name__ == "__main__":
     )
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
-    parser.add_argument("--backend", choices=("reference", "cuda", "cuda-cached"), default=None)
+    parser.add_argument(
+        "--backend", choices=("reference", "cuda", "cuda-cached", "flash", "sdpa"), default=None
+    )
     parser.add_argument(
         "--accumulation", type=int, default=None, help="Microbatches per AdamW update"
     )

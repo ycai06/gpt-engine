@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="440" viewBox="0 0 900 440" role="img" aria-labelledby="title desc">
+<title id="title">Training throughput with CUDA graph replay</title>
+<desc id="desc">Each row shows seven runs and their median. At length 512 custom tiled attention leads both other backends.</desc>
+<rect width="900" height="440" fill="#000000"/>
+<style>text{font:14px system-ui,sans-serif;fill:#FFFFFF}.num{font:14px monospace}.sub{fill:#808080}.title{font:bold 20px system-ui,sans-serif}</style>
+<text x="24" y="34" class="title">Training throughput with CUDA graph replay</text>
+<text x="24" y="60" class="sub">RTX 5080 · 1,024 targets per update · 7 seeds per row · vertical bar marks the median</text>
+<text x="870" y="92" text-anchor="end" class="sub">Median</text>
+<path d="M215.0 104V393" stroke="#303030"/>
+<text x="215.0" y="92" text-anchor="middle" class="num">550k</text>
+<path d="M275.56 104V393" stroke="#303030"/>
+<text x="275.56" y="92" text-anchor="middle" class="num">600k</text>
+<path d="M336.11 104V393" stroke="#303030"/>
+<text x="336.11" y="92" text-anchor="middle" class="num">650k</text>
+<path d="M396.67 104V393" stroke="#303030"/>
+<text x="396.67" y="92" text-anchor="middle" class="num">700k</text>
+<path d="M457.22 104V393" stroke="#303030"/>
+<text x="457.22" y="92" text-anchor="middle" class="num">750k</text>
+<path d="M517.78 104V393" stroke="#303030"/>
+<text x="517.78" y="92" text-anchor="middle" class="num">800k</text>
+<path d="M578.33 104V393" stroke="#303030"/>
+<text x="578.33" y="92" text-anchor="middle" class="num">850k</text>
+<path d="M638.89 104V393" stroke="#303030"/>
+<text x="638.89" y="92" text-anchor="middle" class="num">900k</text>
+<path d="M699.44 104V393" stroke="#303030"/>
+<text x="699.44" y="92" text-anchor="middle" class="num">950k</text>
+<path d="M760.0 104V393" stroke="#303030"/>
+<text x="760.0" y="92" text-anchor="middle" class="num">1000k</text>
+<text x="24" y="156" class="num">128 B</text>
+<text x="99" y="128">Reference</text>
+<circle cx="513.62" cy="117" r="3" fill="#808080"/>
+<circle cx="498.08" cy="119" r="3" fill="#808080"/>
+<circle cx="496.06" cy="121" r="3" fill="#808080"/>
+<circle cx="502.03" cy="123" r="3" fill="#808080"/>
+<circle cx="511.07" cy="125" r="3" fill="#808080"/>
+<circle cx="532.07" cy="127" r="3" fill="#808080"/>
+<circle cx="700.69" cy="129" r="3" fill="#808080"/>
+<path d="M511.07 113v20" stroke="#FFFFFF" stroke-width="2"/>
+<text x="870" y="128" text-anchor="end" class="num">794.5k</text>
+<text x="99" y="156">Custom</text>
+<circle cx="533.42" cy="145" r="3" fill="#808080"/>
+<circle cx="542.52" cy="147" r="3" fill="#808080"/>
+<circle cx="502.74" cy="149" r="3" fill="#808080"/>
+<circle cx="501.74" cy="151" r="3" fill="#808080"/>
+<circle cx="529.23" cy="153" r="3" fill="#808080"/>
+<circle cx="721.88" cy="155" r="3" fill="#808080"/>
+<circle cx="714.95" cy="157" r="3" fill="#808080"/>
+<path d="M533.42 141v20" stroke="#FFFFFF" stroke-width="2"/>
+<text x="870" y="156" text-anchor="end" class="num">812.9k</text>
+<text x="99" y="184">SDPA</text>
+<circle cx="521.19" cy="173" r="3" fill="#808080"/>
+<circle cx="523.78" cy="175" r="3" fill="#808080"/>
+<circle cx="536.94" cy="177" r="3" fill="#808080"/>
+<circle cx="532.46" cy="179" r="3" fill="#808080"/>
+<circle cx="549.13" cy="181" r="3" fill="#808080"/>
+<circle cx="544.03" cy="183" r="3" fill="#808080"/>
+<circle cx="750.65" cy="185" r="3" fill="#808080"/>
+<path d="M536.94 169v20" stroke="#FFFFFF" stroke-width="2"/>
+<text x="870" y="184" text-anchor="end" class="num">815.8k</text>
+<path d="M24 201H874" stroke="#303030"/>
+<text x="24" y="256" class="num">256 B</text>
+<text x="99" y="228">Reference</text>
+<circle cx="423.91" cy="217" r="3" fill="#808080"/>
+<circle cx="423.96" cy="219" r="3" fill="#808080"/>
+<circle cx="423.54" cy="221" r="3" fill="#808080"/>
+<circle cx="423.72" cy="223" r="3" fill="#808080"/>
+<circle cx="412.28" cy="225" r="3" fill="#808080"/>
+<circle cx="414.46" cy="227" r="3" fill="#808080"/>
+<circle cx="567.32" cy="229" r="3" fill="#808080"/>
+<path d="M423.72 213v20" stroke="#FFFFFF" stroke-width="2"/>
+<text x="870" y="228" text-anchor="end" class="num">722.3k</text>
+<text x="99" y="256">Custom</text>
+<circle cx="383.82" cy="245" r="3" fill="#808080"/>
+<circle cx="402.08" cy="247" r="3" fill="#808080"/>
+<circle cx="418.95" cy="249" r="3" fill="#808080"/>
+<circle cx="400.25" cy="251" r="3" fill="#808080"/>
+<circle cx="403.16" cy="253" r="3" fill="#808080"/>
+<circle cx="405.45" cy="255" r="3" fill="#808080"/>
+<circle cx="563.56" cy="257" r="3" fill="#808080"/>
+<path d="M403.16 241v20" stroke="#FFFFFF" stroke-width="2"/>
+<text x="870" y="256" text-anchor="end" class="num">705.4k</text>
+<text x="99" y="284">SDPA</text>
+<circle cx="422.39" cy="273" r="3" fill="#808080"/>
+<circle cx="446.51" cy="275" r="3" fill="#808080"/>
+<circle cx="418.38" cy="277" r="3" fill="#808080"/>
+<circle cx="424.16" cy="279" r="3" fill="#808080"/>
+<circle cx="425.93" cy="281" r="3" fill="#808080"/>
+<circle cx="434.74" cy="283" r="3" fill="#808080"/>
+<circle cx="591.47" cy="285" r="3" fill="#808080"/>
+<path d="M425.93 269v20" stroke="#FFFFFF" stroke-width="2"/>
+<text x="870" y="284" text-anchor="end" class="num">724.2k</text>
+<path d="M24 301H874" stroke="#303030"/>
+<text x="24" y="356" class="num">512 B</text>
+<text x="99" y="328">Reference</text>
+<circle cx="280.95" cy="317" r="3" fill="#808080"/>
+<circle cx="276.6" cy="319" r="3" fill="#808080"/>
+<circle cx="272.85" cy="321" r="3" fill="#808080"/>
+<circle cx="291.36" cy="323" r="3" fill="#808080"/>
+<circle cx="278.14" cy="325" r="3" fill="#808080"/>
+<circle cx="280.76" cy="327" r="3" fill="#808080"/>
+<circle cx="393.15" cy="329" r="3" fill="#808080"/>
+<path d="M280.76 313v20" stroke="#FFFFFF" stroke-width="2"/>
+<text x="870" y="328" text-anchor="end" class="num">604.3k</text>
+<text x="99" y="356">Custom</text>
+<circle cx="333.76" cy="345" r="3" fill="#808080"/>
+<circle cx="315.55" cy="347" r="3" fill="#808080"/>
+<circle cx="331.81" cy="349" r="3" fill="#808080"/>
+<circle cx="331.25" cy="351" r="3" fill="#808080"/>
+<circle cx="335.91" cy="353" r="3" fill="#808080"/>
+<circle cx="325.83" cy="355" r="3" fill="#808080"/>
+<circle cx="453.48" cy="357" r="3" fill="#808080"/>
+<path d="M331.81 341v20" stroke="#FFFFFF" stroke-width="2"/>
+<text x="870" y="356" text-anchor="end" class="num">646.4k</text>
+<text x="99" y="384">SDPA</text>
+<circle cx="255.73" cy="373" r="3" fill="#808080"/>
+<circle cx="258.53" cy="375" r="3" fill="#808080"/>
+<circle cx="258.19" cy="377" r="3" fill="#808080"/>
+<circle cx="263.18" cy="379" r="3" fill="#808080"/>
+<circle cx="259.59" cy="381" r="3" fill="#808080"/>
+<circle cx="253.06" cy="383" r="3" fill="#808080"/>
+<circle cx="374.95" cy="385" r="3" fill="#808080"/>
+<path d="M258.53 369v20" stroke="#FFFFFF" stroke-width="2"/>
+<text x="870" y="384" text-anchor="end" class="num">585.9k</text>
+<text x="488" y="423" text-anchor="middle">Training targets per second</text>
+</svg>

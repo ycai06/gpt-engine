@@ -58,3 +58,16 @@ The compiled backend also needs matching Python development headers. The benchma
 ## Precision and time to target
 
 See the [batch and precision protocol](reports/PRECISION.md) and [time to loss](reports/TIME_TO_LOSS.md). These run the PyTorch reference path without the custom shared library. Each collector refuses to overwrite its output. The timing comparison uses a different validation sample count from the original trajectory study.
+
+## Tiled causal attention on the RTX 5080
+
+The [FlashAttention study](reports/FLASH.md#scope-and-reproduction) includes the profiling, tile search, isolated memory and matched training commands. Use the existing CUDA PyTorch environment with Triton 3.6.0 and matching Python headers. If the headers were extracted into the local build directory, this checkout used the following include paths.
+
+```sh
+export CPATH="$PWD/build/headers/usr/include/python3.14:$PWD/build/headers/usr/include${CPATH:+:$CPATH}"
+.venv/bin/python -m unittest discover -s tests -p test_flash.py
+.venv/bin/python -m engine.train --backend flash --fused-adamw --cuda-graph --steps 50 --checkpoint runs/example-flash.pt
+.venv/bin/python -m engine.train --resume --steps 100 --checkpoint runs/example-flash.pt
+```
+
+On the study machine, the resumed 100-step run matched an uninterrupted run exactly for all logged losses and model weights. Use a fresh checkpoint path for each new experiment. The flash backend compiles on first use. The original shared library is only needed for the older CUDA backends and their tests.

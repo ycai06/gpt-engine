@@ -2,7 +2,23 @@
 
 **Which training setup reaches the same validation loss first?** This project follows an 891,648-parameter byte-level Transformer from a single prediction through backpropagation, custom CUDA kernels and a timed training experiment on one RTX 5080.
 
+## Custom FlashAttention on the RTX 5080
+
+[Kernel profiles and scaling results](reports/FLASH.md) cover 306 complete training runs from 924K to 6.58M parameters. With CUDA graph replay at 512 bytes, the [custom Triton backend](engine/flash.py) reached **646k targets/s** versus **586k for PyTorch SDPA** by median throughput. SDPA led at shorter lengths and in eager training.
+
+![Per-seed training throughput across backends and sequence lengths](reports/flash-graph.svg)
+
+Run the custom training path with CUDA PyTorch, Triton and Python development headers installed. The first run downloads the corpus if needed.
+
+```sh
+python -m engine.train --backend flash --fused-adamw --cuda-graph --checkpoint runs/flash.pt
+```
+
+## Original time-to-loss study
+
 In 16 short training runs, **batch 8 with FP32 reached the target first on all four seeds**. Batch 32 processed more bytes per second in a separate throughput test. Each optimizer update also consumed four times as much text. The choice depends on what you measure.
+
+[Replay 11 loss targets](reports/TIME_TO_LOSS.md#does-the-target-change-who-wins) with `python3 -m engine.sensitivity reports/time-to-loss.jsonl`. At loss 3.8, the two FP32 batch sizes split the four seeds evenly.
 
 ![Each dot shows one run. Batch 8 FP32 had the lowest median at 0.727 seconds, followed by batch 8 BF16 at 0.806, batch 32 FP32 at 0.942 and batch 32 BF16 at 1.011.](reports/time-to-loss.svg)
 
@@ -14,6 +30,7 @@ Python 3.11+ is enough for these checks. They read the committed measurements of
 
 ```sh
 python3 -m engine.verify
+python3 -m engine.verify_flash
 python3 -m unittest discover -s tests -p test_evidence.py
 ```
 
