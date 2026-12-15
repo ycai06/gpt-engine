@@ -3,13 +3,30 @@
 import torch
 from torch.nn import functional as F
 
+BF16_BACKENDS = ("reference", "flash", "flash-packed", "sdpa", "sdpa-packed")
+
+
+def check_bf16(backend, device):
+    """Reject unsupported mixed precision before starting an update or graph capture."""
+    if backend not in BF16_BACKENDS:
+        raise ValueError(f"BF16 requires one of {', '.join(BF16_BACKENDS)}")
+    if device.type != "cuda" or not torch.cuda.is_available():
+        raise ValueError("BF16 training requires a CUDA device")
+    with torch.cuda.device(device):
+        # Emulated BF16 cannot run the custom Triton BF16 dot products.
+        if not torch.cuda.is_bf16_supported(including_emulation=not backend.startswith("flash")):
+            raise ValueError(f"Device {device} lacks BF16 support for {backend}")
+
 
 class TrainingStep:
-    def __init__(self, model, optimizer, backend, graph=False):
+    def __init__(self, model, optimizer, backend, graph=False, bf16=False):
+        if bf16:
+            check_bf16(backend, next(model.parameters()).device)
         self.model = model
         self.optimizer = optimizer
         self.backend = backend
         self.enabled = graph
+        self.bf16 = bf16
         self.graph = None
         self.warmups = 0
 
@@ -17,8 +34,10 @@ class TrainingStep:
         self.optimizer.zero_grad(set_to_none=True)
         losses = []
         for inputs, targets in pairs:
-            logits = self.model(inputs, backend=self.backend)
-            loss = F.cross_entropy(logits.flatten(0, 1), targets.reshape(-1))
+            # Autocast only the forward/loss. Keep master weights and AdamW state in FP32.
+            with torch.autocast("cuda", dtype=torch.bfloat16, enabled=self.bf16):
+                logits = self.model(inputs, backend=self.backend)
+                loss = F.cross_entropy(logits.flatten(0, 1), targets.reshape(-1))
             (loss / len(pairs)).backward()
             losses.append(loss.detach())
         self.optimizer.step()
