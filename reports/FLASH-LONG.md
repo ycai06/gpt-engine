@@ -21,9 +21,11 @@ At the fixed 4,096-target update size, the median peak allocated training memory
 
 The first multi-trial graph pilot retained 65 MiB of allocations across trials. Those measurements are excluded. After adding workspace cleanup, every selected trial began with zero bytes of live PyTorch allocations. The GPU guard also interrupted several sessions when sampled desktop load exceeded 25% SM utilization. For each seed, length and execution mode, the result uses the first complete pair in a single accepted session. Missing pairs were rerun with the same model, budget and backend order. Pairs came from multiple sessions on the same RTX 5080.
 
-A fresh 512-position graph control with the 4,096-target update budget finished all six seed pairs. Triton reached 1,338,547 targets/s versus 1,217,169 for SDPA, a 10.0% paired median gain. The earlier 512-position experiment used batch 2 and a 512-entry position table. The new control uses batch 8 and a 4,096-entry table. The old and new absolute rates reflect different workloads and sessions.
+A fresh 512-position graph control with the 4,096-target update budget finished all six seed pairs. Triton reached 1,338,547 targets/s versus 1,217,169 for SDPA, a 10.0% paired median gain. The earlier 512-position experiment used batch 2 and a 512-entry position table. The new control uses batch 8 and a 4,096-entry table. The old and new absolute rates reflect different workloads and sessions. In the fresh eager control at 512 positions, Triton was slower, with a 0.875× median paired rate.
 
-**Verified on CUDA.** The eight-update graph smoke completed both backends at all three lengths. The opt-in graph test also checked replay against eager training on synthetic inputs at all three lengths.
+A separate 4,096-position graph repeat finished seeds 5080–5083 before the desktop load guard stopped seed 5084. Its median paired speedup was 25.3%, with ratios from 1.250× to 1.253×. Triton validation losses exactly repeated for those four seeds. SDPA's training-length validation losses changed by up to 0.00596 nats per byte between runs. The repeated observations are separate from the primary table.
+
+**Verified on CUDA.** The eight-update graph smoke completed both backends at all three lengths. All five existing FlashAttention tests passed. The opt-in CUDA graph test passed all six backend and length subcases, comparing eight graph and eager updates at each shape. With CUDA hidden, 23 tests passed and 12 skipped. The long-context dense reference backend was outside these timed comparisons.
 
 ## Protocol
 
