@@ -31,6 +31,7 @@ class TrainingStep:
             return self.update(pairs)
         if self.warmups == 0:
             self.buffers = [(x.clone(), y.clone()) for x, y in pairs]
+            self.capture_stream = torch.cuda.Stream(device=self.buffers[0][0].device)
         else:
             if len(pairs) != len(self.buffers):
                 raise ValueError("CUDA graph microbatch count changed")
@@ -40,11 +41,22 @@ class TrainingStep:
                 saved_x.copy_(x)
                 saved_y.copy_(y)
         if self.warmups < 3:
+            # PyTorch requires side-stream warmup. Order the input copies before
+            # the update and the next caller-side use of the model after it.
+            caller = torch.cuda.current_stream(self.capture_stream.device)
+            self.capture_stream.wait_stream(caller)
+            try:
+                with torch.cuda.stream(self.capture_stream):
+                    loss = self.update(self.buffers)
+            finally:
+                caller.wait_stream(self.capture_stream)
+            loss.record_stream(caller)
             self.warmups += 1
-            return self.update(self.buffers)
+            return loss
         if self.graph is None:
-            self.graph = torch.cuda.CUDAGraph()
-            with torch.cuda.graph(self.graph):
+            graph = torch.cuda.CUDAGraph()
+            with torch.cuda.graph(graph, stream=self.capture_stream):
                 self.static_loss = self.update(self.buffers)
+            self.graph = graph
         self.graph.replay()
         return self.static_loss

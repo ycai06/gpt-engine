@@ -66,7 +66,7 @@ The initial version used 32 rows everywhere and computed the reduction with a Py
 | 2,048 | 262.00 | 4.06 | 7.06 |
 | 4,096 | 1,044.00 | 8.13 | 14.13 |
 
-The custom peak doubled with each doubling of sequence length. At 4,096 positions this is about 128× less incremental storage than the reference for this operation alone. The largest absolute difference between the custom path and the reference across all six lengths, outputs and input gradients was 0.00000215. The complete GPT training runs used at most 512 positions.
+The custom peak doubled with each doubling of sequence length. At 4,096 positions this is about 128× less incremental storage than the reference for this operation alone. The largest absolute difference between the custom path and the reference across all six lengths, outputs and input gradients was 0.00000215. The published GPT training runs used at most 512 positions. The [long-context extension](FLASH-LONG.md) specifies complete training sweeps at 1,024, 2,048 and 4,096 positions.
 
 The memory experiment uses a separate allocator limit of 12.5%. The reference exceeded the 7.5% limit at length 4,096 on the first attempt. All three paths were rerun under the higher limit.
 
