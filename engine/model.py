@@ -29,8 +29,11 @@ class Block(nn.Module):
         self.up, self.down = nn.Linear(w, 4 * w), nn.Linear(4 * w, w)
 
 
+_DEFAULT_CONFIG = Config()
+
+
 class GPT(nn.Module):
-    def __init__(self, cfg=Config()):
+    def __init__(self, cfg=_DEFAULT_CONFIG):
         super().__init__()
         self.cfg = cfg
         self.tokens, self.positions = (
@@ -45,8 +48,18 @@ class GPT(nn.Module):
         b, t = ids.shape
         if not 0 < t <= self.cfg.context or b < 1:
             raise ValueError("Invalid batch size or sequence exceeds model context")
-        if backend not in ("reference", "cuda", "cuda-cached", "flash", "sdpa"):
+        if backend not in (
+            "reference",
+            "cuda",
+            "cuda-cached",
+            "flash",
+            "sdpa",
+            "flash-packed",
+            "sdpa-packed",
+        ):
             raise ValueError("Unknown backend")
+        if backend in ("flash", "flash-packed") and not ids.is_cuda:
+            raise ValueError("Flash attention requires CUDA input")
         custom = backend in ("cuda", "cuda-cached")
 
         def tap(label, value):
@@ -61,29 +74,34 @@ class GPT(nn.Module):
         for i, block in enumerate(self.blocks):
             prefix = f"block.{i}."
 
-            def record(label, value):
+            def record(label, value, prefix=prefix):
                 return tap(prefix + label, value)
 
             n = record("norm1", norm(x, block.norm1))
             packed = record("qkv", block.qkv(n))
-            q, k, v = (
-                p.reshape(b, t, self.cfg.heads, -1).transpose(1, 2).contiguous()
-                for p in packed.chunk(3, dim=-1)
-            )
-            if backend == "flash":
-                from .flash import attention
+            qkv = packed.view(b, t, 3, self.cfg.heads, -1)
+            if backend == "flash-packed":
+                from .flash import packed_attention
 
-                attended = attention(q, k, v)
-            elif backend == "sdpa":
-                attended = F.scaled_dot_product_attention(q, k, v, is_causal=True)
-            elif backend == "cuda-cached":
-                attended = ops.CachedAttention.apply(q, k, v)
-            elif custom:
-                attended = ops.attention(q, k, v)
+                attended = packed_attention(qkv).transpose(1, 2)
             else:
-                scores = q @ k.transpose(-2, -1) / math.sqrt(q.shape[-1])
-                mask = torch.ones(t, t, device=x.device, dtype=torch.bool).triu(1)
-                attended = scores.masked_fill(mask, -torch.inf).softmax(-1) @ v
+                q, k, v = (p.transpose(1, 2) for p in qkv.unbind(2))
+                if backend != "sdpa-packed":
+                    q, k, v = (p.contiguous() for p in (q, k, v))
+                if backend == "flash":
+                    from .flash import attention
+
+                    attended = attention(q, k, v)
+                elif backend in ("sdpa", "sdpa-packed"):
+                    attended = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+                elif backend == "cuda-cached":
+                    attended = ops.CachedAttention.apply(q, k, v)
+                elif custom:
+                    attended = ops.attention(q, k, v)
+                else:
+                    scores = q @ k.transpose(-2, -1) / math.sqrt(q.shape[-1])
+                    mask = torch.ones(t, t, device=x.device, dtype=torch.bool).triu(1)
+                    attended = scores.masked_fill(mask, -torch.inf).softmax(-1) @ v
             attended = record("causal_attention", attended)
             projected = record("attn_proj", block.proj(attended.transpose(1, 2).reshape(b, t, -1)))
             x = record("attn_residual", x + projected)

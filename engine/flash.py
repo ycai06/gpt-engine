@@ -6,33 +6,47 @@ import triton.language as tl
 
 
 @triton.jit
-def _read(X, base, rows, T: tl.constexpr, D: tl.constexpr):
-    offsets = (base + rows[:, None]) * D + tl.arange(0, D)[None, :]
-    return tl.load(X + offsets, rows[:, None] < T, 0.0).to(tl.float32)
+def _row_bases(T: tl.constexpr, H: tl.constexpr):
+    # Log normalizers are always [batch, head, time]. In packed mode (H > 0),
+    # Q/K/V use [batch, time, 3, head, width] and O uses [batch, time, head, width].
+    head = tl.program_id(1)
+    base = head * T
+    if H:
+        batch_start = (head // H) * T * H
+        return base, 3 * batch_start + head % H, batch_start + head % H
+    return base, base, base
 
 
 @triton.jit
-def _forward(Q, K, V, O, L, T: tl.constexpr, D: tl.constexpr, B: tl.constexpr):
-    base = tl.program_id(1) * T
+def _read(X, base, rows, T: tl.constexpr, D: tl.constexpr, stride: tl.constexpr = 1):
+    offsets = (base + rows[:, None] * stride) * D + tl.arange(0, D)[None, :]
+    return tl.load(X + offsets, rows[:, None] < T, 0.0)
+
+
+@triton.jit
+def _forward(Q, K, V, O, L, T: tl.constexpr, D: tl.constexpr, B: tl.constexpr, H: tl.constexpr = 0):
+    base, qbase, obase = _row_bases(T, H)
+    qs: tl.constexpr = 3 * H if H else 1
+    os: tl.constexpr = H if H else 1
     start = tl.program_id(0) * B
     i = start + tl.arange(0, B)
-    q = _read(Q, base, i, T, D)
+    q = _read(Q, qbase, i, T, D, qs)
     peak = tl.full((B,), -float("inf"), tl.float32)
     mass = tl.zeros((B,), tl.float32)
     out = tl.zeros((B, D), tl.float32)
     for pos in range(0, start + B, B):
         j = pos + tl.arange(0, B)
-        k = _read(K, base, j, T, D)
-        v = _read(V, base, j, T, D)
+        k = _read(K, qbase, j, T, D, qs)
+        v = _read(V, qbase, j, T, D, qs)
         scores = tl.dot(q, tl.trans(k), input_precision="ieee") * (D**-0.5)
         scores = tl.where(i[:, None] >= j[None, :], scores, -float("inf"))
         new_peak = tl.maximum(peak, tl.max(scores, 1))
         rescale = tl.exp(peak - new_peak)
         weights = tl.exp(scores - new_peak[:, None])
         mass = mass * rescale + tl.sum(weights, 1)
-        out = out * rescale[:, None] + tl.dot(weights, v, input_precision="ieee")
+        out = out * rescale[:, None] + tl.dot(weights.to(v.dtype), v, input_precision="ieee")
         peak = new_peak
-    idx = (base + i[:, None]) * D + tl.arange(0, D)[None, :]
+    idx = (obase + i[:, None] * os) * D + tl.arange(0, D)[None, :]
     tl.store(O + idx, out / mass[:, None], i[:, None] < T)
     tl.store(L + base + i, peak + tl.log(mass), i < T)
 
@@ -52,9 +66,12 @@ def _backward(
     D: tl.constexpr,
     B: tl.constexpr,
     KV: tl.constexpr,
+    H: tl.constexpr = 0,
 ):
     # Each program owns its output rows. Two traversals avoid atomic adds.
-    base = tl.program_id(1) * T
+    base, qbase, obase = _row_bases(T, H)
+    qs: tl.constexpr = 3 * H if H else 1
+    os: tl.constexpr = H if H else 1
     start = tl.program_id(0) * B
     rows = start + tl.arange(0, B)
     grad = tl.zeros((B, D), tl.float32)
@@ -65,23 +82,24 @@ def _backward(
         other = pos + tl.arange(0, B)
         i = other if KV else rows
         j = rows if KV else other
-        q = _read(Q, base, i, T, D)
-        k = _read(K, base, j, T, D)
-        v = _read(V, base, j, T, D)
-        do = _read(DO, base, i, T, D)
+        q = _read(Q, qbase, i, T, D, qs)
+        k = _read(K, qbase, j, T, D, qs)
+        v = _read(V, qbase, j, T, D, qs)
+        do = _read(DO, obase, i, T, D, os)
         lse = tl.load(L + base + i, i < T, 0.0)
-        delta = tl.load(Delta + base + i, i < T, 0.0)
+        delta = tl.load(Delta + obase + i * os, i < T, 0.0)
         scores = tl.dot(q, tl.trans(k), input_precision="ieee") * (D**-0.5)
         valid = (i[:, None] < T) & (i[:, None] >= j[None, :])
         p = tl.where(valid, tl.exp(scores - lse[:, None]), 0.0)
         dp = tl.dot(do, tl.trans(v), input_precision="ieee")
         ds = p * (dp - delta[:, None]) * (D**-0.5)
+        ds = ds.to(q.dtype)
         if KV:
             grad += tl.dot(tl.trans(ds), q, input_precision="ieee")
-            dv += tl.dot(tl.trans(p), do, input_precision="ieee")
+            dv += tl.dot(tl.trans(p.to(do.dtype)), do, input_precision="ieee")
         else:
             grad += tl.dot(ds, k, input_precision="ieee")
-    idx = (base + rows[:, None]) * D + tl.arange(0, D)[None, :]
+    idx = (qbase + rows[:, None] * qs) * D + tl.arange(0, D)[None, :]
     if KV:
         tl.store(DK + idx, grad, rows[:, None] < T)
         tl.store(DV + idx, dv, rows[:, None] < T)
@@ -94,33 +112,51 @@ def _delta(O, DO, Delta, N: tl.constexpr, D: tl.constexpr):
     rows = tl.program_id(0) * 16 + tl.arange(0, 16)
     out = _read(O, 0, rows, N, D)
     do = _read(DO, 0, rows, N, D)
-    tl.store(Delta + rows, tl.sum(out * do, 1), rows < N)
+    tl.store(Delta + rows, tl.sum(out.to(tl.float32) * do.to(tl.float32), 1), rows < N)
 
 
 class _Flash(torch.autograd.Function):
     @staticmethod
     def forward(ctx, q, k, v):
-        b, h, t, d = q.shape
-        out = torch.empty_like(q)
-        lse = q.new_empty((b, h, t))
+        if k is None:
+            b, t, _, h, d = q.shape
+            ctx.packed_heads = h
+            # Saved-tensor hooks may materialize views with different strides.
+            # Retain the whole projection so backward can reconstruct the exact layout.
+            inputs = (q,)
+            q, k, v = q.unbind(2)
+            out = q.new_empty((b, t, h, d))
+        else:
+            b, h, t, d = q.shape
+            ctx.packed_heads = 0
+            inputs = (q, k, v)
+            out = torch.empty_like(q)
+        lse = q.new_empty((b, h, t), dtype=torch.float32)
         # The D=32 tuning study used eight batch-head pairs.
-        ctx.block = 64 if d == 32 and t >= 512 else 32
+        ctx.block = 64 if d == 32 and (t >= 512 or q.dtype == torch.bfloat16) else 32
         ctx.grid = (triton.cdiv(t, ctx.block), b * h)
         with torch.cuda.device(q.device):
-            _forward[ctx.grid](q, k, v, out, lse, t, d, ctx.block)
-        ctx.save_for_backward(q, k, v, out, lse)
+            _forward[ctx.grid](q, k, v, out, lse, t, d, ctx.block, ctx.packed_heads)
+        ctx.save_for_backward(*inputs, out, lse)
         return out
 
     @staticmethod
     @torch.autograd.function.once_differentiable
     def backward(ctx, grad):
-        q, k, v, out, lse = ctx.saved_tensors
+        *inputs, out, lse = (x.resolve_neg().contiguous() for x in ctx.saved_tensors)
+        q, k, v = inputs[0].unbind(2) if ctx.packed_heads else inputs
         with torch.cuda.device(q.device):
-            do = grad.contiguous()
-            delta = torch.empty_like(lse)
+            do = grad.resolve_neg().contiguous()
+            # Delta follows O's physical row order, unlike the head-major LSE.
+            delta = out.new_empty(out.shape[:-1], dtype=torch.float32)
             n = lse.numel()
             _delta[(triton.cdiv(n, 16),)](out, do, delta, n, q.shape[-1])
-            grads = tuple(torch.empty_like(x) for x in (q, k, v))
+            if ctx.packed_heads:
+                b, t, h, d = q.shape
+                packed_grad = q.new_empty((b, t, 3, h, d))
+                grads = packed_grad.unbind(2)
+            else:
+                grads = tuple(torch.empty_like(x) for x in (q, k, v))
             for kv in (False, True):
                 _backward[ctx.grid](
                     q,
@@ -130,28 +166,49 @@ class _Flash(torch.autograd.Function):
                     delta,
                     do,
                     *grads,
-                    *q.shape[-2:],
+                    lse.shape[-1],
+                    q.shape[-1],
                     ctx.block,
                     kv,
+                    ctx.packed_heads,
                     num_stages=1,
                 )
-        return grads
+        return (packed_grad, None, None) if ctx.packed_heads else grads
+
+
+def _supported(x, heads):
+    # Launch one grid row per batch/head pair and use signed 32-bit element offsets.
+    return (
+        x.is_cuda
+        and x.dtype in (torch.float32, torch.bfloat16)
+        and x.is_contiguous()
+        and not x.is_neg()
+        and x.shape[-1] in (16, 32, 64, 128)
+        and 0 < x.numel() < 2**31 - 4096
+        and x.shape[0] * heads <= 65535
+    )
 
 
 def attention(q, k, v):
+    """Causal attention on three [batch, heads, time, width] tensors."""
     if (
         q.ndim != 4
-        or q.shape[-1] not in (16, 32, 64, 128)
-        or not 0 < q.numel() < 2**31 - 4096
-        or q.shape[0] * q.shape[1] > 65535
+        or not _supported(q, q.shape[1])
         or any(
             x.shape != q.shape
-            or not x.is_cuda
             or x.device != q.device
-            or x.dtype != torch.float32
+            or x.dtype != q.dtype
             or not x.is_contiguous()
-            for x in (q, k, v)
+            or x.is_neg()
+            for x in (k, v)
         )
     ):
-        raise ValueError("Expected matching contiguous CUDA FP32 [B,H,T,D], D=16/32/64/128")
+        raise ValueError("Expected matching contiguous CUDA FP32 or BF16 [B,H,T,D], D=16/32/64/128")
     return _Flash.apply(q, k, v)
+
+
+def packed_attention(qkv):
+    """Map contiguous [B,T,3,H,D] to [B,T,H,D] without copying the Q/K/V slices."""
+    if qkv.ndim != 5 or qkv.shape[2] != 3 or not _supported(qkv, qkv.shape[3]):
+        raise ValueError("Expected contiguous CUDA FP32 or BF16 [B,T,3,H,D], D=16/32/64/128")
+    return _Flash.apply(qkv, None, None)

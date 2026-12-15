@@ -87,3 +87,59 @@ class FlashTests(unittest.TestCase):
             after = attention(q, k, v)
             torch.testing.assert_close(before[:, :, :65], after[:, :, :65], atol=0, rtol=0)
             self.assertFalse(torch.equal(before[:, :, 65:], after[:, :, 65:]))
+
+    def test_bf16(self):
+        from engine.flash import attention
+
+        torch.manual_seed(93)
+        for t, d in [(1, 16), (63, 128), (65, 64), (129, 32), (1024, 32)]:
+            with self.subTest(t=t, d=d):
+                xs = [
+                    torch.randn(1, 2, t, d, device="cuda", dtype=torch.bfloat16, requires_grad=True)
+                    for _ in range(3)
+                ]
+                q, k, v = [x.float().detach().requires_grad_() for x in xs]
+                mask = torch.ones(t, t, device="cuda", dtype=torch.bool).triu(1)
+                scores = (q @ k.transpose(-1, -2)) / d**0.5
+                ref = scores.masked_fill(mask, -torch.inf).softmax(-1) @ v
+                got = attention(*xs)
+                grad = torch.randn_like(got)
+                actual = torch.autograd.grad(got, xs, grad)
+                expected = torch.autograd.grad(ref, (q, k, v), grad.float())
+                for a, b in zip((got, *actual), (ref, *expected)):
+                    self.assertEqual(a.dtype, torch.bfloat16)
+                    self.assertLess(
+                        ((a.float() - b).norm() / b.norm().clamp_min(1e-8)).item(), 0.015
+                    )
+
+    def test_packed_projection(self):
+        from engine.flash import attention, packed_attention
+
+        torch.manual_seed(99)
+        for dtype in (torch.float32, torch.bfloat16):
+            for t, d in [(1, 16), (65, 64), (97, 128), (257, 32), (513, 32)]:
+                with self.subTest(dtype=dtype, t=t, d=d):
+                    x = torch.randn(2, t, 3, 3, d, dtype=dtype, device="cuda", requires_grad=True)
+                    got = packed_attention(x)
+                    expected = attention(
+                        *(p.transpose(1, 2).contiguous() for p in x.unbind(2))
+                    ).transpose(1, 2)
+                    grad = torch.randn_like(got)
+                    (a,) = torch.autograd.grad(got, x, grad)
+                    (b,) = torch.autograd.grad(expected, x, grad)
+                    torch.testing.assert_close(got, expected, rtol=0, atol=0)
+                    torch.testing.assert_close(a, b, rtol=0, atol=0)
+
+    def test_packed_saved_tensor_hooks(self):
+        from engine.flash import packed_attention
+
+        x = torch.randn(2, 65, 3, 4, 32, device="cuda", requires_grad=True)
+        expected = packed_attention(x)
+        with torch.autograd.graph.saved_tensors_hooks(
+            lambda tensor: tensor.contiguous().clone(), lambda tensor: tensor
+        ):
+            got = packed_attention(x)
+        grad = torch.randn_like(got)
+        (a,) = torch.autograd.grad(got, x, grad)
+        (b,) = torch.autograd.grad(expected, x, grad)
+        torch.testing.assert_close(a, b, rtol=0, atol=0)

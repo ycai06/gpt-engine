@@ -71,3 +71,16 @@ export CPATH="$PWD/build/headers/usr/include/python3.14:$PWD/build/headers/usr/i
 ```
 
 On the study machine, the resumed 100-step run matched an uninterrupted run exactly for all logged losses and model weights. Use a fresh checkpoint path for each new experiment. The flash backend compiles on first use. The original shared library is only needed for the older CUDA backends and their tests.
+
+## BF16 and packed projections
+
+The [precision, layout and full-validation report](reports/MIXED.md#reproduction) includes the commands and measurement boundaries for both sweeps. Run `python3 -m engine.verify_mixed` to check the logs offline. For a short training example on CUDA with native BF16 support, use a fresh checkpoint path.
+
+```sh
+.venv/bin/python -m engine.train --backend flash-packed --bf16 --fused-adamw --cuda-graph --steps 25 --checkpoint runs/bf16-example.pt
+.venv/bin/python -m engine.train --resume --steps 50 --checkpoint runs/bf16-example.pt
+```
+
+Resume inherits the saved precision. Older checkpoints default to FP32. An explicit change between `--bf16` and `--no-bf16` is rejected during resume. For PyTorch's strided attention path, start a separate run with `--backend sdpa-packed`. The original hand-written CUDA backends support FP32 only.
+
+The 1,000-step BF16 checkpoint check used the default GPT configuration, fused AdamW and CUDA graph replay. For each of `flash-packed` and `sdpa-packed`, a run resumed from step 100 matched its own uninterrupted run in all 53 parameter tensors, sampler state and logged loss history on the RTX 5080.

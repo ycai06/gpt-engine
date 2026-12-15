@@ -2,7 +2,20 @@
 
 **Which training setup reaches the same validation loss first?** This project follows an 891,648-parameter byte-level Transformer from a single prediction through backpropagation, custom CUDA kernels and a timed training experiment on one RTX 5080.
 
-## Custom FlashAttention on the RTX 5080
+## BF16 training and packed attention
+
+In [504 training runs](reports/MIXED.md), the custom BF16 path finished faster than custom FP32 in all 81 matched precision pairs. Median speedups ranged from **1.61× to 2.72×** across model sizes and lengths. Three pairs finished more than 0.01 nats per byte worse with BF16.
+
+![Matched BF16 speedups by model and training length](reports/mixed-speed.svg)
+
+The packed kernel reads the projection in place. At the sampled checkpoints it preserved the custom BF16 losses while increasing median throughput by 4–8%. Packed SDPA won 24 of 45 head-to-head trials. Both backends are available with CUDA PyTorch, Triton and compatible hardware.
+
+```sh
+python -m engine.train --backend flash-packed --bf16 --fused-adamw --cuda-graph --checkpoint runs/packed.pt
+python -m engine.train --backend sdpa-packed --bf16 --fused-adamw --cuda-graph --checkpoint runs/sdpa-packed.pt
+```
+
+## Custom FP32 FlashAttention on the RTX 5080
 
 [Kernel profiles and scaling results](reports/FLASH.md) cover 306 complete training runs from 924K to 6.58M parameters. With CUDA graph replay at 512 bytes, the [custom Triton backend](engine/flash.py) reached **646k targets/s** versus **586k for PyTorch SDPA** by median throughput. SDPA led at shorter lengths and in eager training.
 
@@ -31,6 +44,7 @@ Python 3.11+ is enough for these checks. They read the committed measurements of
 ```sh
 python3 -m engine.verify
 python3 -m engine.verify_flash
+python3 -m engine.verify_mixed
 python3 -m unittest discover -s tests -p test_evidence.py
 ```
 
@@ -48,8 +62,8 @@ With PyTorch installed, run `python3 -m engine.walkthrough`. It uses the four by
 | [Which implementation processes the most targets?](reports/benchmark/) | Twelve FP32 configurations, repeated updates on preloaded synthetic data. | Compiled PyTorch with graph replay led at 1.21M targets/s. The fastest custom configuration reached 854k. |
 | [Does mixed precision help?](reports/PRECISION.md) | Four matched seeds at each of three batch and update budgets, plus the separate time-to-loss experiment. | BF16 reduced peak allocated memory. FP32 reached the chosen target sooner in this pilot. |
 
-The training loop uses PyTorch embeddings, linear layers, loss and AdamW. The [CUDA forward](cuda/forward.cu) and [backward](cuda/backward.cu) implementations cover LayerNorm, causal attention and GELU. The [Python bridge](engine/ops.py) validates tensor storage and launches on the active CUDA stream. The precision experiments use the reference PyTorch path.
+The training loop uses PyTorch embeddings, linear layers, loss and AdamW. The [CUDA forward](cuda/forward.cu) and [backward](cuda/backward.cu) implementations cover LayerNorm, causal attention and GELU. The [Python bridge](engine/ops.py) validates tensor storage and launches on the active CUDA stream. The original precision pilot used the reference PyTorch path.
 
 ## Scope
 
-One desktop GPU, a small model, and one contiguous Shakespeare split. Validation windows are reused and the target was selected after exploratory runs. This is a systems exercise with AI-assisted development. It does not establish a universal batch size, text quality, or speedup. The corpus and model weights are excluded from this repository.
+One desktop GPU, small byte-level Transformers, and one contiguous Shakespeare split. Validation windows are reused and the target was selected after exploratory runs. This is a systems exercise with AI-assisted development. It does not establish a universal batch size, text quality, or speedup. The corpus and model weights are excluded from this repository.

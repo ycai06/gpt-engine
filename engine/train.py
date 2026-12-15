@@ -13,7 +13,9 @@ from torch.nn import functional as F
 
 from .data import SHA, batch, corpus
 from .model import GPT, Config
-from .step import TrainingStep
+from .step import BF16_BACKENDS, TrainingStep, check_bf16
+
+DEFAULT_CONFIG = Config()
 
 
 def deterministic():
@@ -44,13 +46,14 @@ def train(
     resume=False,
     device="cuda",
     seed=2026,
-    cfg=Config(),
+    cfg=DEFAULT_CONFIG,
     size=8,
     length=128,
     backend=None,
     accumulation=None,
     fused=None,
     graph=None,
+    bf16=None,
 ):
     deterministic()
     if target < 1:
@@ -70,17 +73,27 @@ def train(
         raise ValueError("Checkpoint accumulation differs from requested accumulation")
     backend = backend or (state or {}).get("backend", "reference")
     accumulation = (state or {}).get("accumulation", 1) if accumulation is None else accumulation
-    if accumulation < 1 or (
-        (backend.startswith("cuda") or backend == "flash") and device != "cuda"
-    ):
-        raise ValueError("Positive accumulation required and custom backend requires CUDA")
+    device = torch.device(device)
+    # Older version-1 checkpoints always trained in FP32.
+    saved_bf16 = (state or {}).get("bf16", False)
+    if type(saved_bf16) is not bool:
+        raise ValueError("Invalid checkpoint precision flag")
+    if state and bf16 is not None and bf16 != saved_bf16:
+        raise ValueError("Checkpoint precision differs from requested precision")
+    bf16 = saved_bf16 if bf16 is None else bf16
+    if bf16:
+        check_bf16(backend, device)
+    if accumulation < 1:
+        raise ValueError("Positive accumulation required")
+    if backend.startswith(("cuda", "flash")) and device.type != "cuda":
+        raise ValueError("Custom backend requires CUDA")
     if state and fused is not None and fused != state.get("fused_adamw", False):
         raise ValueError("Checkpoint uses a different AdamW implementation")
     fused = (state or {}).get("fused_adamw", False) if fused is None else fused
     if state and graph is not None and graph != state.get("cuda_graph", False):
         raise ValueError("Checkpoint uses a different graph setting")
     graph = (state or {}).get("cuda_graph", False) if graph is None else graph
-    if graph and (not fused or device != "cuda"):
+    if graph and (not fused or device.type != "cuda"):
         raise ValueError("CUDA graph training requires --fused-adamw and a CUDA device")
     torch.manual_seed(seed)
     model = GPT(cfg).to(device)
@@ -97,7 +110,7 @@ def train(
         start, history = state["step"], state["history"]
     if target < start:
         raise ValueError("Total steps precede checkpoint")
-    update = TrainingStep(model, optimizer, backend, graph)
+    update = TrainingStep(model, optimizer, backend, graph=graph, bf16=bf16)
     for step in range(start + 1, target + 1):
         model.train()
         pairs = [batch(training, rng, size, length, device) for _ in range(accumulation)]
@@ -120,23 +133,24 @@ def train(
         history.append(entry)
         if step % 25 == 0 or step == target:
             save(
-                dict(
-                    cuda_graph=graph,
-                    fused_adamw=fused,
-                    backend=backend,
-                    accumulation=accumulation,
-                    version=1,
-                    config=asdict(cfg),
-                    seed=seed,
-                    batch_size=size,
-                    length=length,
-                    corpus_sha256=SHA,
-                    step=step,
-                    weights=model.state_dict(),
-                    optimizer=optimizer.state_dict(),
-                    sampler=rng.get_state(),
-                    history=history,
-                ),
+                {
+                    "cuda_graph": graph,
+                    "bf16": bf16,
+                    "fused_adamw": fused,
+                    "backend": backend,
+                    "accumulation": accumulation,
+                    "version": 1,
+                    "config": asdict(cfg),
+                    "seed": seed,
+                    "batch_size": size,
+                    "length": length,
+                    "corpus_sha256": SHA,
+                    "step": step,
+                    "weights": model.state_dict(),
+                    "optimizer": optimizer.state_dict(),
+                    "sampler": rng.get_state(),
+                    "history": history,
+                },
                 path,
             )
     return history
@@ -150,14 +164,18 @@ if __name__ == "__main__":
     )
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
-    parser.add_argument(
-        "--backend", choices=("reference", "cuda", "cuda-cached", "flash", "sdpa"), default=None
-    )
+    parser.add_argument("--backend", choices=(*BF16_BACKENDS, "cuda", "cuda-cached"), default=None)
     parser.add_argument(
         "--accumulation", type=int, default=None, help="Microbatches per AdamW update"
     )
     parser.add_argument("--fused-adamw", action="store_true", default=None)
     parser.add_argument("--cuda-graph", action="store_true", default=None)
+    parser.add_argument(
+        "--bf16",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="Use CUDA BF16 autocast during training. Resume inherits the checkpoint precision.",
+    )
     args = parser.parse_args()
     train(
         args.checkpoint,
@@ -168,4 +186,5 @@ if __name__ == "__main__":
         accumulation=args.accumulation,
         fused=args.fused_adamw,
         graph=args.cuda_graph,
+        bf16=args.bf16,
     )

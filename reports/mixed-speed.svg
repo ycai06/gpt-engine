@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" width="900" height="500" role="img" aria-labelledby="title desc">
+<title id="title">BF16 speedup over FP32 with custom attention</title>
+<desc id="desc">Each point compares two runs at the same seed, model size and length. Higher values mean faster training with BF16.</desc>
+<rect width="900" height="500" fill="#000000"/>
+<style>text{font:14px system-ui,sans-serif;fill:#FFFFFF}.num{font:14px monospace}.sub{fill:#808080}.title{font:bold 20px system-ui,sans-serif}</style>
+<text x="24" y="36" class="title">BF16 speedup over FP32 with custom attention</text>
+<text x="24" y="63" class="sub">RTX 5080 · CUDA graphs · 12,000 updates · 9 paired seeds per row</text>
+<text x="24" y="107">Parameters</text>
+<text x="145" y="107">Length</text>
+<text x="870" y="107" text-anchor="end">Median</text>
+<path d="M240 120V449" stroke="#303030"/>
+<text x="240" y="107" text-anchor="middle" class="num">1×</text>
+<path d="M370.0 120V449" stroke="#303030"/>
+<text x="370.0" y="107" text-anchor="middle" class="num">1.5×</text>
+<path d="M500 120V449" stroke="#303030"/>
+<text x="500" y="107" text-anchor="middle" class="num">2×</text>
+<path d="M630.0 120V449" stroke="#303030"/>
+<text x="630.0" y="107" text-anchor="middle" class="num">2.5×</text>
+<path d="M760 120V449" stroke="#303030"/>
+<text x="760" y="107" text-anchor="middle" class="num">3×</text>
+<text x="193" y="144" text-anchor="end" class="num">256</text>
+<circle cx="399.6" cy="131" r="2.5" fill="#808080"/>
+<circle cx="395.5" cy="133" r="2.5" fill="#808080"/>
+<circle cx="398.79" cy="135" r="2.5" fill="#808080"/>
+<circle cx="398.05" cy="137" r="2.5" fill="#808080"/>
+<circle cx="414.17" cy="139" r="2.5" fill="#808080"/>
+<circle cx="392.95" cy="141" r="2.5" fill="#808080"/>
+<circle cx="398.23" cy="143" r="2.5" fill="#808080"/>
+<circle cx="402.51" cy="145" r="2.5" fill="#808080"/>
+<circle cx="408.06" cy="147" r="2.5" fill="#808080"/>
+<path d="M398.79 128v22" stroke="#FFFFFF" stroke-width="2"/>
+<text x="870" y="144" text-anchor="end" class="num">1.61×</text>
+<text x="24" y="178" class="num">0.99M</text>
+<text x="193" y="178" text-anchor="end" class="num">512</text>
+<circle cx="420.63" cy="165" r="2.5" fill="#808080"/>
+<circle cx="426.23" cy="167" r="2.5" fill="#808080"/>
+<circle cx="439.8" cy="169" r="2.5" fill="#808080"/>
+<circle cx="439.44" cy="171" r="2.5" fill="#808080"/>
+<circle cx="432.43" cy="173" r="2.5" fill="#808080"/>
+<circle cx="446.9" cy="175" r="2.5" fill="#808080"/>
+<circle cx="457.01" cy="177" r="2.5" fill="#808080"/>
+<circle cx="442.53" cy="179" r="2.5" fill="#808080"/>
+<circle cx="445.73" cy="181" r="2.5" fill="#808080"/>
+<path d="M439.8 162v22" stroke="#FFFFFF" stroke-width="2"/>
+<text x="870" y="178" text-anchor="end" class="num">1.77×</text>
+<text x="193" y="212" text-anchor="end" class="num">1024</text>
+<circle cx="563.47" cy="199" r="2.5" fill="#808080"/>
+<circle cx="535.52" cy="201" r="2.5" fill="#808080"/>
+<circle cx="539.85" cy="203" r="2.5" fill="#808080"/>
+<circle cx="531.66" cy="205" r="2.5" fill="#808080"/>
+<circle cx="535.15" cy="207" r="2.5" fill="#808080"/>
+<circle cx="540.24" cy="209" r="2.5" fill="#808080"/>
+<circle cx="529.95" cy="211" r="2.5" fill="#808080"/>
+<circle cx="535.79" cy="213" r="2.5" fill="#808080"/>
+<circle cx="536.01" cy="215" r="2.5" fill="#808080"/>
+<path d="M535.79 196v22" stroke="#FFFFFF" stroke-width="2"/>
+<text x="870" y="212" text-anchor="end" class="num">2.14×</text>
+<path d="M24 229H875" stroke="#303030"/>
+<text x="193" y="256" text-anchor="end" class="num">256</text>
+<circle cx="503.63" cy="243" r="2.5" fill="#808080"/>
+<circle cx="498.38" cy="245" r="2.5" fill="#808080"/>
+<circle cx="505.2" cy="247" r="2.5" fill="#808080"/>
+<circle cx="497.64" cy="249" r="2.5" fill="#808080"/>
+<circle cx="491.15" cy="251" r="2.5" fill="#808080"/>
+<circle cx="505.4" cy="253" r="2.5" fill="#808080"/>
+<circle cx="491.82" cy="255" r="2.5" fill="#808080"/>
+<circle cx="494.45" cy="257" r="2.5" fill="#808080"/>
+<circle cx="505.21" cy="259" r="2.5" fill="#808080"/>
+<path d="M498.38 240v22" stroke="#FFFFFF" stroke-width="2"/>
+<text x="870" y="256" text-anchor="end" class="num">1.99×</text>
+<text x="24" y="290" class="num">6.71M</text>
+<text x="193" y="290" text-anchor="end" class="num">512</text>
+<circle cx="525.17" cy="277" r="2.5" fill="#808080"/>
+<circle cx="539.7" cy="279" r="2.5" fill="#808080"/>
+<circle cx="535.28" cy="281" r="2.5" fill="#808080"/>
+<circle cx="539.72" cy="283" r="2.5" fill="#808080"/>
+<circle cx="538.08" cy="285" r="2.5" fill="#808080"/>
+<circle cx="540.85" cy="287" r="2.5" fill="#808080"/>
+<circle cx="530.77" cy="289" r="2.5" fill="#808080"/>
+<circle cx="523.36" cy="291" r="2.5" fill="#808080"/>
+<circle cx="532.69" cy="293" r="2.5" fill="#808080"/>
+<path d="M535.28 274v22" stroke="#FFFFFF" stroke-width="2"/>
+<text x="870" y="290" text-anchor="end" class="num">2.14×</text>
+<text x="193" y="324" text-anchor="end" class="num">1024</text>
+<circle cx="622.23" cy="311" r="2.5" fill="#808080"/>
+<circle cx="633.34" cy="313" r="2.5" fill="#808080"/>
+<circle cx="623.47" cy="315" r="2.5" fill="#808080"/>
+<circle cx="623.98" cy="317" r="2.5" fill="#808080"/>
+<circle cx="621.91" cy="319" r="2.5" fill="#808080"/>
+<circle cx="627.83" cy="321" r="2.5" fill="#808080"/>
+<circle cx="627.28" cy="323" r="2.5" fill="#808080"/>
+<circle cx="631.26" cy="325" r="2.5" fill="#808080"/>
+<circle cx="621.24" cy="327" r="2.5" fill="#808080"/>
+<path d="M623.98 308v22" stroke="#FFFFFF" stroke-width="2"/>
+<text x="870" y="324" text-anchor="end" class="num">2.48×</text>
+<path d="M24 341H875" stroke="#303030"/>
+<text x="193" y="368" text-anchor="end" class="num">256</text>
+<circle cx="600.28" cy="355" r="2.5" fill="#808080"/>
+<circle cx="593.16" cy="357" r="2.5" fill="#808080"/>
+<circle cx="590.58" cy="359" r="2.5" fill="#808080"/>
+<circle cx="582.18" cy="361" r="2.5" fill="#808080"/>
+<circle cx="589.34" cy="363" r="2.5" fill="#808080"/>
+<circle cx="587.4" cy="365" r="2.5" fill="#808080"/>
+<circle cx="583.42" cy="367" r="2.5" fill="#808080"/>
+<circle cx="586.84" cy="369" r="2.5" fill="#808080"/>
+<circle cx="584.93" cy="371" r="2.5" fill="#808080"/>
+<path d="M587.4 352v22" stroke="#FFFFFF" stroke-width="2"/>
+<text x="870" y="368" text-anchor="end" class="num">2.34×</text>
+<text x="24" y="402" class="num">14.79M</text>
+<text x="193" y="402" text-anchor="end" class="num">512</text>
+<circle cx="600.96" cy="389" r="2.5" fill="#808080"/>
+<circle cx="614.19" cy="391" r="2.5" fill="#808080"/>
+<circle cx="596.06" cy="393" r="2.5" fill="#808080"/>
+<circle cx="595.92" cy="395" r="2.5" fill="#808080"/>
+<circle cx="611.54" cy="397" r="2.5" fill="#808080"/>
+<circle cx="606.55" cy="399" r="2.5" fill="#808080"/>
+<circle cx="605.38" cy="401" r="2.5" fill="#808080"/>
+<circle cx="606.37" cy="403" r="2.5" fill="#808080"/>
+<circle cx="596.96" cy="405" r="2.5" fill="#808080"/>
+<path d="M605.38 386v22" stroke="#FFFFFF" stroke-width="2"/>
+<text x="870" y="402" text-anchor="end" class="num">2.41×</text>
+<text x="193" y="436" text-anchor="end" class="num">1024</text>
+<circle cx="686.2" cy="423" r="2.5" fill="#808080"/>
+<circle cx="690.97" cy="425" r="2.5" fill="#808080"/>
+<circle cx="688.71" cy="427" r="2.5" fill="#808080"/>
+<circle cx="687.21" cy="429" r="2.5" fill="#808080"/>
+<circle cx="682.74" cy="431" r="2.5" fill="#808080"/>
+<circle cx="683.84" cy="433" r="2.5" fill="#808080"/>
+<circle cx="682.55" cy="435" r="2.5" fill="#808080"/>
+<circle cx="691.75" cy="437" r="2.5" fill="#808080"/>
+<circle cx="686.28" cy="439" r="2.5" fill="#808080"/>
+<path d="M686.28 420v22" stroke="#FFFFFF" stroke-width="2"/>
+<text x="870" y="436" text-anchor="end" class="num">2.72×</text>
+<text x="480" y="480" text-anchor="middle">FP32 training seconds ÷ BF16 training seconds</text>
+</svg>
