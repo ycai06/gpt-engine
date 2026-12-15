@@ -24,7 +24,11 @@ SHAPES = ((128, 4, 256), (256, 4, 256), (256, 8, 256), (128, 4, 512), (128, 4, 1
 
 
 class StudyStopped(Exception):
-    """An incomplete run that must not contribute to paired results."""
+    """An early stop with optional diagnostic fields."""
+
+    def __init__(self, reason, **diagnostics):
+        super().__init__(reason)
+        self.diagnostics = diagnostics
 
 
 def parse_args(argv=None):
@@ -135,24 +139,25 @@ def within_other_load_limit(status, args):
 
 def require_healthy(status, args):
     if status["celsius"] >= args.max_temperature:
-        raise StudyStopped("temperature")
+        raise StudyStopped("temperature", gpu=status)
     if args.exclusive_compute and set(status["other_compute_pids"]) - set(args.allow_pid):
-        raise StudyStopped("external_compute")
+        raise StudyStopped("external_compute", gpu=status)
     if not within_other_load_limit(status, args):
-        raise StudyStopped("external_load")
+        raise StudyStopped("external_load", gpu=status)
 
 
 def wait_for_gpu(sample, args, deadline):
     gated = any((args.exclusive_compute, args.min_free_mib is not None,
                  args.max_idle_util is not None, args.max_other_sm is not None))
     qualified = 0
+    status = None
     until = min(deadline, time.monotonic() + args.idle_wait + args.idle_samples)
     while time.monotonic() < deadline:
         status = sample()
         if time.monotonic() >= deadline:
             break
         if status["celsius"] >= args.max_temperature:
-            raise StudyStopped("temperature")
+            raise StudyStopped("temperature", gpu=status)
         quiet = (
             (not args.exclusive_compute or not (set(status["other_compute_pids"]) - set(args.allow_pid)))
             and (args.min_free_mib is None or status["free_mib"] >= args.min_free_mib)
@@ -165,7 +170,7 @@ def wait_for_gpu(sample, args, deadline):
         if time.monotonic() + 1 >= until or (not quiet and args.idle_wait == 0):
             break
         time.sleep(1)
-    raise StudyStopped("deadline" if time.monotonic() >= deadline else "gpu_not_quiet")
+    raise StudyStopped("deadline" if time.monotonic() >= deadline else "gpu_not_quiet", gpu=status)
 
 
 def schedule(args, round_index):
@@ -305,7 +310,8 @@ def main():
                         if study_baseline is None:
                             study_baseline = allocated
                         if allocated > study_baseline + 1024**2:
-                            raise StudyStopped("retained_allocations")
+                            raise StudyStopped("retained_allocations", allocated_before_bytes=allocated,
+                                               expected_allocated_bytes=study_baseline)
                         status = wait_for_gpu(sample, args, stop)
                         if time.monotonic() >= stop:
                             raise StudyStopped("deadline")
@@ -317,7 +323,7 @@ def main():
             emit(dict(event="stopped", reason="interrupted", **active))
             raise
         except StudyStopped as error:
-            emit(dict(event="stopped", reason=str(error), **active))
+            emit(dict(event="stopped", reason=str(error), **active, **error.diagnostics))
             print(f"Study stopped: {error}")
         except torch.cuda.OutOfMemoryError:
             emit(dict(event="stopped", reason="out_of_memory", **active))
