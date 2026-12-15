@@ -2,6 +2,29 @@
 
 The [December 14 results](FLASH.md) show median graph-replay throughput of 646k targets/s for custom Triton attention and 586k for PyTorch SDPA at 512 positions. The 1,024–4,096 results in that report measure attention in isolation. This extension measures the entire optimizer update, including the input pipeline, attention, MLP, loss, backward and fused AdamW.
 
+## December 15 RTX 5080 results
+
+The study completed 36 matched pairs across both execution modes, all three lengths and seeds 5080–5085. Each trial trained for 10,000 updates. The table reports medians. Speed ratios and loss differences are calculated within each seed before taking the median. Loss deltas are Triton minus SDPA, in nats per byte.
+
+| Mode | Length | Pairs | Flash targets/s | SDPA targets/s | Flash/SDPA ratio | Peak allocated MiB (Flash / SDPA) | Δ 128-position loss | Δ training-length loss |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| graph | 1,024 | 6 | 997,354 | 875,305 | 1.142× | 237.49 / 229.50 | 0.00000 | +0.00000 |
+| graph | 2,048 | 6 | 681,284 | 560,988 | 1.215× | 237.50 / 229.50 | +0.00128 | +0.00091 |
+| graph | 4,096 | 6 | 425,594 | 339,518 | 1.253× | 237.51 / 229.52 | +0.00051 | +0.00211 |
+| eager | 1,024 | 6 | 736,814 | 740,161 | 1.003× | 237.43 / 229.43 | 0.00000 | +0.00000 |
+| eager | 2,048 | 6 | 578,262 | 534,005 | 1.083× | 237.44 / 229.44 | +0.00091 | +0.00073 |
+| eager | 4,096 | 6 | 407,501 | 330,674 | 1.232× | 237.45 / 229.45 | +0.00154 | -0.00061 |
+
+With graph replay, Triton won all six pairs at each length. At 4,096 positions, the median paired gain was 25.3%. Under eager execution, Triton won four of six pairs at 1,024 positions and all six at both longer lengths. The largest individual training-length validation difference across the 36 pairs was 0.01554 nats per byte.
+
+At the fixed 4,096-target update size, the median peak allocated training memory was about 237.5 MiB for Triton and 229.5 MiB for SDPA. The end-to-end result includes embeddings, activations, optimizer state and workspaces. At 4,096 positions, median reserved training memory was 394 vs 358 MiB in graph mode and 256 vs 256 MiB in eager mode. The isolated attention memory measurements in the earlier report use a different boundary.
+
+The first multi-trial graph pilot retained 65 MiB of allocations across trials. Those measurements are excluded. After adding workspace cleanup, every selected trial began with zero bytes of live PyTorch allocations. The GPU guard also interrupted several sessions when sampled desktop load exceeded 25% SM utilization. For each seed, length and execution mode, the result uses the first complete pair in a single accepted session. Missing pairs were rerun with the same model, budget and backend order. Pairs came from multiple sessions on the same RTX 5080.
+
+A fresh 512-position graph control with the 4,096-target update budget finished all six seed pairs. Triton reached 1,338,547 targets/s versus 1,217,169 for SDPA, a 10.0% paired median gain. The earlier 512-position experiment used batch 2 and a 512-entry position table. The new control uses batch 8 and a 4,096-entry table. The old and new absolute rates reflect different workloads and sessions.
+
+**Verified on CUDA.** The eight-update graph smoke completed both backends at all three lengths. The opt-in graph test also checked replay against eager training on synthetic inputs at all three lengths.
+
 ## Protocol
 
 | Variable | Setting for the primary RTX 5080 sweep |
@@ -78,6 +101,8 @@ After a successful smoke check, collect the full trajectories.
 check_sweep runs/long-graph.jsonl 6
 .venv/bin/python -m engine.study_report runs/long-graph.jsonl
 ```
+
+To rerun only one matched pair, select its length with `--lengths`, set `--model-context 4096`, and use `--seed SEED --seeds 1`. Keep the original target budget and backend order.
 
 For eager mode, omit `--graph`, keep the same seeds and other flags, and use a different file under similar background conditions. The smoke run checks execution and resource use. The reporter includes a length and seed only when every requested backend completes its update budget. After an interruption, lengths can have different seed sets and a file with no complete pairs produces no summary rows. Report the paired count per length and use shared seeds for cross-length comparisons.
 
