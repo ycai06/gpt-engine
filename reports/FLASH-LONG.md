@@ -22,6 +22,8 @@ The full run scores each model on the same 16 batches of 128-byte windows, total
 
 Training time includes sampling, host-to-device transfers, first-use compilation, three warmup updates in graph mode, graph capture and synchronized updates. It excludes model creation, validation and GPU telemetry. The report's default time-to-target metric uses the first logged common-window loss at or below 1.9. The full run checks every 500 updates. The reporter gives a median time only if every included seed reaches that threshold for the backend.
 
+Before each trial the runner synchronizes, collects unreachable Python objects, clears PyTorch's per-stream cuBLAS workspaces and empties its allocator cache. This cleanup is outside timing. Trial start records include allocated and reserved bytes. A rise greater than 1 MiB in allocated bytes compared with the first trial stops the sweep. [PyTorch CUDA workspace documentation](https://docs.pytorch.org/docs/2.11/notes/cuda.html#cublas-workspaces)
+
 The log records cumulative peaks for PyTorch allocated and reserved bytes separately for training and validation. Validation can leave memory reserved when training resumes. NVIDIA's GPU-wide readings are snapshots taken after each synchronized training interval and after validation. Brief activity between samples can escape detection.
 
 Use `--exclusive-compute` to reject foreign compute PIDs. Add `--allow-pid PID` to permit a known idle client. The optional `--max-other-sm` limit also applies to allowed clients. It checks numeric per-process samples and skips unavailable readings marked `-`. The GPU-wide temperature, power, utilization and free-memory queries require numeric readings. Record any competing workloads.

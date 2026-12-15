@@ -10,7 +10,7 @@ from statistics import median
 BACKENDS = ("reference", "flash", "sdpa")
 PEAKS = ("peak_bytes", "peak_reserved_bytes", "eval_peak_bytes", "eval_peak_reserved_bytes")
 STOP_REASONS = {"temperature", "external_compute", "external_load", "deadline",
-                "gpu_not_quiet", "out_of_memory", "runtime_error"}
+                "gpu_not_quiet", "out_of_memory", "runtime_error", "retained_allocations", "interrupted"}
 
 
 def positive(value):

@@ -1,6 +1,7 @@
 """Time-bounded, matched-seed training with append-only JSONL records."""
 
 import argparse
+import gc
 import json
 import math
 import os
@@ -287,18 +288,34 @@ def main():
         })
         seed = args.seed
         active = {}
+        study_baseline = None
         try:
             while args.seeds is None or seed < args.seed + args.seeds:
                 for shape, backends in schedule(args, seed - args.seed):
                     for backend in backends:
                         active = dict(seed=seed, shape=shape, backend=backend)
+                        # Retire all GPU work before releasing Python cycles
+                        # and PyTorch's per-stream cuBLAS workspaces.
+                        torch.cuda.synchronize()
+                        gc.collect()
+                        torch._C._cuda_clearCublasWorkspaces()
                         torch.cuda.empty_cache()
+                        allocated = torch.cuda.memory_allocated()
+                        reserved = torch.cuda.memory_reserved()
+                        if study_baseline is None:
+                            study_baseline = allocated
+                        if allocated > study_baseline + 1024**2:
+                            raise StudyStopped("retained_allocations")
                         status = wait_for_gpu(sample, args, stop)
                         if time.monotonic() >= stop:
                             raise StudyStopped("deadline")
-                        emit(dict(event="trial_start", **active, gpu=status))
+                        emit(dict(event="trial_start", **active, gpu=status,
+                                  allocated_before_bytes=allocated, reserved_before_bytes=reserved))
                         trial(train, val, seed, shape, backend, args, stop, sample, emit)
                 seed += 1
+        except KeyboardInterrupt:
+            emit(dict(event="stopped", reason="interrupted", **active))
+            raise
         except StudyStopped as error:
             emit(dict(event="stopped", reason=str(error), **active))
             print(f"Study stopped: {error}")
