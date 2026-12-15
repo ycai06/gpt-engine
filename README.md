@@ -19,6 +19,8 @@ python -m engine.train --backend sdpa-packed --bf16 --fused-adamw --cuda-graph -
 
 [Kernel profiles and scaling results](reports/FLASH.md) cover 306 complete training runs from 924K to 6.58M parameters. With CUDA graph replay at 512 bytes, the [custom Triton backend](engine/flash.py) reached **646k targets/s** versus **586k for PyTorch SDPA** by median throughput. SDPA led at shorter lengths and in eager training.
 
+The [long-context extension](reports/FLASH-LONG.md) ran 36 matched pairs at 1,024, 2,048 and 4,096 positions. At 4,096, Triton reached **426k targets/s** versus **340k** for SDPA with CUDA graphs, a 25.3% paired median gain. The report includes eager results, memory, validation loss and raw evidence.
+
 ![Per-seed training throughput across backends and sequence lengths](reports/flash-graph.svg)
 
 Run the custom training path with CUDA PyTorch, Triton and Python development headers installed. The first run downloads the corpus if needed.

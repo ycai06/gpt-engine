@@ -4,7 +4,7 @@ The [December 14 results](FLASH.md) show median graph-replay throughput of 646k 
 
 ## December 15 RTX 5080 results
 
-The study completed 36 matched pairs across both execution modes, all three lengths and seeds 5080–5085. Each trial trained for 10,000 updates. The table reports medians. Speed ratios and loss differences are calculated within each seed before taking the median. Loss deltas are Triton minus SDPA, in nats per byte.
+The [measurement revision](https://github.com/ycai06/gpt-engine/commit/b71a9fe) predates integration with the BF16 and packed-attention branch. The study completed 36 matched pairs across both execution modes, all three lengths and seeds 5080–5085. Each trial trained for 10,000 updates. The table reports medians. Speed ratios and loss differences are calculated within each seed before taking the median. Loss deltas are Triton minus SDPA, in nats per byte.
 
 | Mode | Length | Pairs | Flash targets/s | SDPA targets/s | Flash/SDPA ratio | Peak allocated MiB (Flash / SDPA) | Δ 128-position loss | Δ training-length loss |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -26,6 +26,8 @@ A fresh 512-position graph control with the 4,096-target update budget finished 
 A separate 4,096-position graph repeat finished seeds 5080–5083 before the desktop load guard stopped seed 5084. Its median paired speedup was 25.3%, with ratios from 1.250× to 1.253×. Triton validation losses exactly repeated for those four seeds. SDPA's training-length validation losses changed by up to 0.00596 nats per byte between runs. The repeated observations are separate from the primary table.
 
 **Verified on CUDA.** The eight-update graph smoke completed both backends at all three lengths. All five existing FlashAttention tests passed. The opt-in CUDA graph test passed all six backend and length subcases, comparing eight graph and eager updates at each shape. With CUDA hidden, 23 tests passed and 12 skipped. The long-context dense reference backend was outside these timed comparisons.
+
+[Download the raw evidence bundle](flash-long-evidence.zip) for the source manifest, logs, checksums and replay instructions. GPU UUID and process identifiers are anonymized consistently across the bundle.
 
 ## Protocol
 

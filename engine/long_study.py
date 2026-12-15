@@ -11,7 +11,6 @@ from dataclasses import asdict
 from pathlib import Path
 
 import torch
-import triton
 
 from .data import SHA, batch, corpus
 from .model import GPT, Config
@@ -259,6 +258,8 @@ def trial(train, val, seed, shape, backend, args, stop, sample, emit):
 
 def main():
     args = parse_args()
+    import triton
+
     stop = time.monotonic() + 60 * args.minutes
     torch.cuda.set_device(args.device)
     props = torch.cuda.get_device_properties(args.device)
