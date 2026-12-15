@@ -28,6 +28,10 @@ class LongStudyTests(unittest.TestCase):
         self.assertEqual(second, {shape: order[::-1] for shape, order in first.items()})
         self.assertEqual(next(iter(second)), args.shapes[1])
 
+    def test_single_length_can_share_position_table(self):
+        args = self.args("--lengths", "1024", "--model-context", "4096")
+        self.assertEqual((args.shapes, args.context), ([(128, 4, 1024)], 4096))
+
     def test_legacy_shape_and_budget(self):
         args = self.args("--length-sweep")
         self.assertEqual({s[2] for s in args.shapes}, {128, 256, 512})
@@ -41,6 +45,7 @@ class LongStudyTests(unittest.TestCase):
             ("--long-context", "--eval-length", "2048"),
             ("--lengths", "1024", "1024"),
             ("--backends", "flash", "flash"),
+            ("--lengths", "4096", "--model-context", "2048"),
             ("--allow-pid", "500"),
         ]:
             with self.subTest(flags=flags), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):

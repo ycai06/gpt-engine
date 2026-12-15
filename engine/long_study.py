@@ -46,6 +46,7 @@ def parse_args(argv=None):
     sweep.add_argument("--length-sweep", action="store_true", help="Historical 128/256/512 sweep")
     sweep.add_argument("--lengths", nargs="+", type=int, help="Explicit lengths for width 128, four layers")
     sweep.add_argument("--long-context", action="store_true", help="Sweep 1024, 2048 and 4096")
+    parser.add_argument("--model-context", type=int, help="Position table size for matching a separate sweep")
     parser.add_argument("--backends", nargs="+", choices=MODES, help="Long sweeps default to flash and sdpa")
     parser.add_argument("--eval-length", type=int, default=128)
     parser.add_argument("--eval-batches", type=int, default=16)
@@ -103,7 +104,10 @@ def parse_args(argv=None):
         parser.error("Graph mode needs at least four steps to exercise replay")
     if explicit and args.eval_length > min(lengths):
         parser.error("Common evaluation must fit every training length")
-    args.context = max(512, args.eval_length, *lengths)
+    required_context = max(args.eval_length, *lengths)
+    if args.model_context is not None and args.model_context < required_context:
+        parser.error("Position table must fit training and evaluation lengths")
+    args.context = args.model_context if args.model_context is not None else max(512, required_context)
     args.eval_backend = "sdpa" if explicit else "reference"
     return args
 
