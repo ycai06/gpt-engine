@@ -2,7 +2,15 @@
 
 **Which training setup reaches the same validation loss first?** This project follows an 891,648-parameter byte-level Transformer from a single prediction through backpropagation, custom CUDA kernels and a timed training experiment on one RTX 5080.
 
-## BF16 training and packed attention
+## Joint FlashAttention backward on the RTX 5080
+
+[648 matched training runs](reports/JOINT.md) compared packed BF16 attention across three model sizes and three sequence lengths. The new kernel beat PyTorch SDPA in **194 of 216 pairs**, with median speedups of **1.011× to 1.041×** across the nine shapes. It reproduced every logged loss from the previous custom kernel. Against SDPA, four pairs finished more than 0.01 nats per byte worse and six finished that much better.
+
+![Training speedups by shape and seed](reports/joint.svg)
+
+[Tensor Layout Lab](reports/LAYOUT_PROOF.md) exposed an offset overflow in masked lanes. The new guard covers padded tiles. [Offline checks and RTX 5080 commands](REPRODUCE.md#joint-backward-and-tensor-layout-lab) cover addresses, causal masks, backward ownership and deliberate mutations.
+
+## Earlier BF16 training and packed attention
 
 In [504 training runs](reports/MIXED.md), the custom BF16 path finished faster than custom FP32 in all 81 matched precision pairs. Median speedups ranged from **1.61× to 2.72×** across model sizes and lengths. Three pairs finished more than 0.01 nats per byte worse with BF16.
 

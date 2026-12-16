@@ -1,0 +1,292 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 552" width="960" height="552" role="img" aria-labelledby="title desc">
+<title id="title">Joint backward vs. SDPA</title>
+<desc id="desc">Each dot compares training time at one seed. The white marker shows the median ratio. Values above one favor joint backward.</desc>
+<rect width="960" height="552" fill="#000000"/>
+<style>text{font:14px system-ui,sans-serif;fill:#FFFFFF}.num{font:14px monospace}.sub{fill:#808080}.title{font:bold 22px system-ui,sans-serif}.grid{stroke:#303030}.median{stroke:#FFFFFF;stroke-width:2.5}</style>
+<text x="24" y="36" class="title">Joint backward vs. SDPA</text>
+<text x="24" y="62" class="sub">RTX 5080 · Packed BF16 · 12,000 updates · 24 paired seeds per row</text>
+<circle cx="779" cy="57" r="3" fill="#808080"/>
+<text x="791" y="62">Seed</text>
+<path d="M861 49v16" stroke="#FFFFFF" stroke-width="2.5"/>
+<text x="874" y="62">Median</text>
+<text x="24" y="103">Parameters</text>
+<text x="166" y="103" text-anchor="end">Tokens</text>
+<text x="854" y="103" text-anchor="end">Median</text>
+<text x="936" y="103" text-anchor="end">Wins</text>
+<path d="M215.0 117V489" class="grid"/>
+<text x="215.0" y="103" text-anchor="middle" class="num">0.85×</text>
+<path d="M290.0 117V489" class="grid"/>
+<text x="290.0" y="103" text-anchor="middle" class="num">0.90×</text>
+<path d="M365.0 117V489" class="grid"/>
+<text x="365.0" y="103" text-anchor="middle" class="num">0.95×</text>
+<path d="M440.0 117V489" stroke="#FFFFFF" stroke-dasharray="3 5"/>
+<text x="440.0" y="103" text-anchor="middle" class="num">1.00×</text>
+<path d="M515.0 117V489" class="grid"/>
+<text x="515.0" y="103" text-anchor="middle" class="num">1.05×</text>
+<path d="M590.0 117V489" class="grid"/>
+<text x="590.0" y="103" text-anchor="middle" class="num">1.10×</text>
+<path d="M665.0 117V489" class="grid"/>
+<text x="665.0" y="103" text-anchor="middle" class="num">1.15×</text>
+<path d="M740.0 117V489" class="grid"/>
+<text x="740.0" y="103" text-anchor="middle" class="num">1.20×</text>
+<text x="166" y="143" text-anchor="end" class="num">256</text>
+<text x="854" y="143" text-anchor="end" class="num">1.011×</text>
+<text x="936" y="143" text-anchor="end" class="num">15/24</text>
+<circle class="seed" cx="372.45" cy="138" r="2.3" fill="#808080"><title>Seed 7407 · 0.95497×</title></circle>
+<circle class="seed" cx="373.5" cy="133" r="2.3" fill="#808080"><title>Seed 7422 · 0.95567×</title></circle>
+<circle class="seed" cx="381.7" cy="138" r="2.3" fill="#808080"><title>Seed 7418 · 0.96113×</title></circle>
+<circle class="seed" cx="392.87" cy="138" r="2.3" fill="#808080"><title>Seed 7423 · 0.96858×</title></circle>
+<circle class="seed" cx="397.85" cy="133" r="2.3" fill="#808080"><title>Seed 7419 · 0.97190×</title></circle>
+<circle class="seed" cx="399.23" cy="138" r="2.3" fill="#808080"><title>Seed 7421 · 0.97282×</title></circle>
+<circle class="seed" cx="411.78" cy="138" r="2.3" fill="#808080"><title>Seed 7400 · 0.98119×</title></circle>
+<circle class="seed" cx="425.58" cy="138" r="2.3" fill="#808080"><title>Seed 7406 · 0.99039×</title></circle>
+<circle class="seed" cx="434.47" cy="138" r="2.3" fill="#808080"><title>Seed 7408 · 0.99631×</title></circle>
+<circle class="seed" cx="445.96" cy="138" r="2.3" fill="#808080"><title>Seed 7420 · 1.00397×</title></circle>
+<circle class="seed" cx="451.21" cy="138" r="2.3" fill="#808080"><title>Seed 7411 · 1.00748×</title></circle>
+<circle class="seed" cx="454.89" cy="133" r="2.3" fill="#808080"><title>Seed 7401 · 1.00993×</title></circle>
+<circle class="seed" cx="458.97" cy="138" r="2.3" fill="#808080"><title>Seed 7414 · 1.01265×</title></circle>
+<circle class="seed" cx="460.25" cy="133" r="2.3" fill="#808080"><title>Seed 7409 · 1.01350×</title></circle>
+<circle class="seed" cx="462.24" cy="143" r="2.3" fill="#808080"><title>Seed 7403 · 1.01482×</title></circle>
+<circle class="seed" cx="462.42" cy="128" r="2.3" fill="#808080"><title>Seed 7415 · 1.01495×</title></circle>
+<circle class="seed" cx="466.48" cy="138" r="2.3" fill="#808080"><title>Seed 7416 · 1.01765×</title></circle>
+<circle class="seed" cx="470.04" cy="133" r="2.3" fill="#808080"><title>Seed 7402 · 1.02003×</title></circle>
+<circle class="seed" cx="483.2" cy="138" r="2.3" fill="#808080"><title>Seed 7410 · 1.02880×</title></circle>
+<circle class="seed" cx="488.02" cy="133" r="2.3" fill="#808080"><title>Seed 7413 · 1.03201×</title></circle>
+<circle class="seed" cx="491.72" cy="138" r="2.3" fill="#808080"><title>Seed 7404 · 1.03448×</title></circle>
+<circle class="seed" cx="502.48" cy="138" r="2.3" fill="#808080"><title>Seed 7412 · 1.04165×</title></circle>
+<circle class="seed" cx="510.07" cy="138" r="2.3" fill="#808080"><title>Seed 7405 · 1.04672×</title></circle>
+<circle class="seed" cx="512.69" cy="133" r="2.3" fill="#808080"><title>Seed 7417 · 1.04846×</title></circle>
+<path d="M456.93 122v32" class="median"/>
+<text x="24" y="181" class="num">0.99M</text>
+<text x="166" y="181" text-anchor="end" class="num">512</text>
+<text x="854" y="181" text-anchor="end" class="num">1.019×</text>
+<text x="936" y="181" text-anchor="end" class="num">17/24</text>
+<circle class="seed" cx="242.68" cy="176" r="2.3" fill="#808080"><title>Seed 7423 · 0.86845×</title></circle>
+<circle class="seed" cx="397.33" cy="176" r="2.3" fill="#808080"><title>Seed 7414 · 0.97155×</title></circle>
+<circle class="seed" cx="401.31" cy="171" r="2.3" fill="#808080"><title>Seed 7415 · 0.97421×</title></circle>
+<circle class="seed" cx="405.71" cy="176" r="2.3" fill="#808080"><title>Seed 7411 · 0.97714×</title></circle>
+<circle class="seed" cx="415.72" cy="176" r="2.3" fill="#808080"><title>Seed 7419 · 0.98381×</title></circle>
+<circle class="seed" cx="419.69" cy="171" r="2.3" fill="#808080"><title>Seed 7416 · 0.98646×</title></circle>
+<circle class="seed" cx="428.36" cy="176" r="2.3" fill="#808080"><title>Seed 7412 · 0.99224×</title></circle>
+<circle class="seed" cx="444.97" cy="176" r="2.3" fill="#808080"><title>Seed 7405 · 1.00331×</title></circle>
+<circle class="seed" cx="449.46" cy="171" r="2.3" fill="#808080"><title>Seed 7406 · 1.00630×</title></circle>
+<circle class="seed" cx="467.36" cy="176" r="2.3" fill="#808080"><title>Seed 7402 · 1.01824×</title></circle>
+<circle class="seed" cx="467.63" cy="171" r="2.3" fill="#808080"><title>Seed 7401 · 1.01842×</title></circle>
+<circle class="seed" cx="468.16" cy="181" r="2.3" fill="#808080"><title>Seed 7403 · 1.01877×</title></circle>
+<circle class="seed" cx="469.48" cy="166" r="2.3" fill="#808080"><title>Seed 7407 · 1.01966×</title></circle>
+<circle class="seed" cx="469.58" cy="186" r="2.3" fill="#808080"><title>Seed 7418 · 1.01972×</title></circle>
+<circle class="seed" cx="473.88" cy="176" r="2.3" fill="#808080"><title>Seed 7408 · 1.02259×</title></circle>
+<circle class="seed" cx="487.01" cy="176" r="2.3" fill="#808080"><title>Seed 7422 · 1.03134×</title></circle>
+<circle class="seed" cx="491.96" cy="171" r="2.3" fill="#808080"><title>Seed 7409 · 1.03464×</title></circle>
+<circle class="seed" cx="492.41" cy="176" r="2.3" fill="#808080"><title>Seed 7421 · 1.03494×</title></circle>
+<circle class="seed" cx="495.7" cy="181" r="2.3" fill="#808080"><title>Seed 7404 · 1.03714×</title></circle>
+<circle class="seed" cx="501.26" cy="176" r="2.3" fill="#808080"><title>Seed 7410 · 1.04084×</title></circle>
+<circle class="seed" cx="510.72" cy="176" r="2.3" fill="#808080"><title>Seed 7413 · 1.04715×</title></circle>
+<circle class="seed" cx="516.28" cy="176" r="2.3" fill="#808080"><title>Seed 7420 · 1.05086×</title></circle>
+<circle class="seed" cx="517.45" cy="171" r="2.3" fill="#808080"><title>Seed 7417 · 1.05164×</title></circle>
+<circle class="seed" cx="655.02" cy="176" r="2.3" fill="#808080"><title>Seed 7400 · 1.14334×</title></circle>
+<path d="M468.82 160v32" class="median"/>
+<text x="166" y="219" text-anchor="end" class="num">1024</text>
+<text x="854" y="219" text-anchor="end" class="num">1.026×</text>
+<text x="936" y="219" text-anchor="end" class="num">22/24</text>
+<circle class="seed" cx="415.87" cy="214" r="2.3" fill="#808080"><title>Seed 7422 · 0.98391×</title></circle>
+<circle class="seed" cx="431.39" cy="214" r="2.3" fill="#808080"><title>Seed 7412 · 0.99426×</title></circle>
+<circle class="seed" cx="443.47" cy="214" r="2.3" fill="#808080"><title>Seed 7420 · 1.00231×</title></circle>
+<circle class="seed" cx="444.4" cy="209" r="2.3" fill="#808080"><title>Seed 7410 · 1.00294×</title></circle>
+<circle class="seed" cx="453.76" cy="214" r="2.3" fill="#808080"><title>Seed 7405 · 1.00917×</title></circle>
+<circle class="seed" cx="466.36" cy="214" r="2.3" fill="#808080"><title>Seed 7415 · 1.01757×</title></circle>
+<circle class="seed" cx="468.11" cy="209" r="2.3" fill="#808080"><title>Seed 7413 · 1.01874×</title></circle>
+<circle class="seed" cx="471.65" cy="214" r="2.3" fill="#808080"><title>Seed 7404 · 1.02110×</title></circle>
+<circle class="seed" cx="471.89" cy="219" r="2.3" fill="#808080"><title>Seed 7400 · 1.02126×</title></circle>
+<circle class="seed" cx="476.24" cy="209" r="2.3" fill="#808080"><title>Seed 7417 · 1.02416×</title></circle>
+<circle class="seed" cx="476.76" cy="214" r="2.3" fill="#808080"><title>Seed 7401 · 1.02451×</title></circle>
+<circle class="seed" cx="478.95" cy="219" r="2.3" fill="#808080"><title>Seed 7408 · 1.02597×</title></circle>
+<circle class="seed" cx="480.41" cy="204" r="2.3" fill="#808080"><title>Seed 7403 · 1.02694×</title></circle>
+<circle class="seed" cx="484.6" cy="214" r="2.3" fill="#808080"><title>Seed 7418 · 1.02973×</title></circle>
+<circle class="seed" cx="485.34" cy="209" r="2.3" fill="#808080"><title>Seed 7402 · 1.03022×</title></circle>
+<circle class="seed" cx="487.6" cy="219" r="2.3" fill="#808080"><title>Seed 7407 · 1.03174×</title></circle>
+<circle class="seed" cx="491.34" cy="214" r="2.3" fill="#808080"><title>Seed 7419 · 1.03423×</title></circle>
+<circle class="seed" cx="497.99" cy="214" r="2.3" fill="#808080"><title>Seed 7411 · 1.03866×</title></circle>
+<circle class="seed" cx="508.25" cy="214" r="2.3" fill="#808080"><title>Seed 7421 · 1.04550×</title></circle>
+<circle class="seed" cx="518.64" cy="214" r="2.3" fill="#808080"><title>Seed 7414 · 1.05243×</title></circle>
+<circle class="seed" cx="520.53" cy="209" r="2.3" fill="#808080"><title>Seed 7409 · 1.05368×</title></circle>
+<circle class="seed" cx="520.87" cy="219" r="2.3" fill="#808080"><title>Seed 7406 · 1.05391×</title></circle>
+<circle class="seed" cx="534.28" cy="214" r="2.3" fill="#808080"><title>Seed 7416 · 1.06285×</title></circle>
+<circle class="seed" cx="686.8" cy="214" r="2.3" fill="#808080"><title>Seed 7423 · 1.16454×</title></circle>
+<path d="M479.68 198v32" class="median"/>
+<path d="M24 239H936" class="grid"/>
+<text x="166" y="270" text-anchor="end" class="num">256</text>
+<text x="854" y="270" text-anchor="end" class="num">1.025×</text>
+<text x="936" y="270" text-anchor="end" class="num">24/24</text>
+<circle class="seed" cx="442.9" cy="265" r="2.3" fill="#808080"><title>Seed 7417 · 1.00194×</title></circle>
+<circle class="seed" cx="448.2" cy="265" r="2.3" fill="#808080"><title>Seed 7420 · 1.00547×</title></circle>
+<circle class="seed" cx="461.58" cy="265" r="2.3" fill="#808080"><title>Seed 7413 · 1.01439×</title></circle>
+<circle class="seed" cx="461.67" cy="260" r="2.3" fill="#808080"><title>Seed 7412 · 1.01444×</title></circle>
+<circle class="seed" cx="462.51" cy="270" r="2.3" fill="#808080"><title>Seed 7405 · 1.01500×</title></circle>
+<circle class="seed" cx="463.4" cy="255" r="2.3" fill="#808080"><title>Seed 7408 · 1.01560×</title></circle>
+<circle class="seed" cx="465.2" cy="275" r="2.3" fill="#808080"><title>Seed 7416 · 1.01680×</title></circle>
+<circle class="seed" cx="466.51" cy="251" r="2.3" fill="#808080"><title>Seed 7404 · 1.01767×</title></circle>
+<circle class="seed" cx="467.31" cy="265" r="2.3" fill="#808080"><title>Seed 7422 · 1.01820×</title></circle>
+<circle class="seed" cx="470.47" cy="260" r="2.3" fill="#808080"><title>Seed 7415 · 1.02032×</title></circle>
+<circle class="seed" cx="475.27" cy="265" r="2.3" fill="#808080"><title>Seed 7409 · 1.02351×</title></circle>
+<circle class="seed" cx="476.46" cy="260" r="2.3" fill="#808080"><title>Seed 7400 · 1.02431×</title></circle>
+<circle class="seed" cx="477.64" cy="270" r="2.3" fill="#808080"><title>Seed 7401 · 1.02509×</title></circle>
+<circle class="seed" cx="479.55" cy="255" r="2.3" fill="#808080"><title>Seed 7407 · 1.02636×</title></circle>
+<circle class="seed" cx="479.89" cy="275" r="2.3" fill="#808080"><title>Seed 7402 · 1.02659×</title></circle>
+<circle class="seed" cx="480.84" cy="265" r="2.3" fill="#808080"><title>Seed 7423 · 1.02722×</title></circle>
+<circle class="seed" cx="488.88" cy="265" r="2.3" fill="#808080"><title>Seed 7410 · 1.03259×</title></circle>
+<circle class="seed" cx="491.91" cy="260" r="2.3" fill="#808080"><title>Seed 7406 · 1.03460×</title></circle>
+<circle class="seed" cx="493.99" cy="265" r="2.3" fill="#808080"><title>Seed 7418 · 1.03599×</title></circle>
+<circle class="seed" cx="497.24" cy="260" r="2.3" fill="#808080"><title>Seed 7414 · 1.03816×</title></circle>
+<circle class="seed" cx="501.79" cy="265" r="2.3" fill="#808080"><title>Seed 7411 · 1.04119×</title></circle>
+<circle class="seed" cx="505.16" cy="260" r="2.3" fill="#808080"><title>Seed 7403 · 1.04344×</title></circle>
+<circle class="seed" cx="509.13" cy="265" r="2.3" fill="#808080"><title>Seed 7421 · 1.04609×</title></circle>
+<circle class="seed" cx="516.62" cy="265" r="2.3" fill="#808080"><title>Seed 7419 · 1.05108×</title></circle>
+<path d="M477.05 249v32" class="median"/>
+<text x="24" y="308" class="num">6.71M</text>
+<text x="166" y="308" text-anchor="end" class="num">512</text>
+<text x="854" y="308" text-anchor="end" class="num">1.017×</text>
+<text x="936" y="308" text-anchor="end" class="num">22/24</text>
+<circle class="seed" cx="429.07" cy="303" r="2.3" fill="#808080"><title>Seed 7411 · 0.99271×</title></circle>
+<circle class="seed" cx="434.71" cy="303" r="2.3" fill="#808080"><title>Seed 7414 · 0.99647×</title></circle>
+<circle class="seed" cx="447.27" cy="303" r="2.3" fill="#808080"><title>Seed 7404 · 1.00485×</title></circle>
+<circle class="seed" cx="455.85" cy="303" r="2.3" fill="#808080"><title>Seed 7410 · 1.01057×</title></circle>
+<circle class="seed" cx="455.98" cy="298" r="2.3" fill="#808080"><title>Seed 7406 · 1.01065×</title></circle>
+<circle class="seed" cx="456.41" cy="308" r="2.3" fill="#808080"><title>Seed 7415 · 1.01094×</title></circle>
+<circle class="seed" cx="458.79" cy="293" r="2.3" fill="#808080"><title>Seed 7422 · 1.01252×</title></circle>
+<circle class="seed" cx="459.19" cy="313" r="2.3" fill="#808080"><title>Seed 7418 · 1.01279×</title></circle>
+<circle class="seed" cx="459.24" cy="289" r="2.3" fill="#808080"><title>Seed 7421 · 1.01283×</title></circle>
+<circle class="seed" cx="460.95" cy="303" r="2.3" fill="#808080"><title>Seed 7405 · 1.01397×</title></circle>
+<circle class="seed" cx="462.42" cy="298" r="2.3" fill="#808080"><title>Seed 7413 · 1.01495×</title></circle>
+<circle class="seed" cx="466.02" cy="303" r="2.3" fill="#808080"><title>Seed 7407 · 1.01734×</title></circle>
+<circle class="seed" cx="466.39" cy="308" r="2.3" fill="#808080"><title>Seed 7423 · 1.01760×</title></circle>
+<circle class="seed" cx="466.83" cy="293" r="2.3" fill="#808080"><title>Seed 7409 · 1.01789×</title></circle>
+<circle class="seed" cx="468.75" cy="298" r="2.3" fill="#808080"><title>Seed 7403 · 1.01917×</title></circle>
+<circle class="seed" cx="470.05" cy="313" r="2.3" fill="#808080"><title>Seed 7402 · 1.02004×</title></circle>
+<circle class="seed" cx="472.78" cy="303" r="2.3" fill="#808080"><title>Seed 7408 · 1.02186×</title></circle>
+<circle class="seed" cx="476.06" cy="298" r="2.3" fill="#808080"><title>Seed 7401 · 1.02404×</title></circle>
+<circle class="seed" cx="482.14" cy="303" r="2.3" fill="#808080"><title>Seed 7412 · 1.02810×</title></circle>
+<circle class="seed" cx="483.74" cy="298" r="2.3" fill="#808080"><title>Seed 7419 · 1.02916×</title></circle>
+<circle class="seed" cx="488.9" cy="303" r="2.3" fill="#808080"><title>Seed 7420 · 1.03260×</title></circle>
+<circle class="seed" cx="497.48" cy="303" r="2.3" fill="#808080"><title>Seed 7417 · 1.03832×</title></circle>
+<circle class="seed" cx="500.52" cy="298" r="2.3" fill="#808080"><title>Seed 7416 · 1.04035×</title></circle>
+<circle class="seed" cx="605.2" cy="303" r="2.3" fill="#808080"><title>Seed 7400 · 1.11013×</title></circle>
+<path d="M466.21 287v32" class="median"/>
+<text x="166" y="346" text-anchor="end" class="num">1024</text>
+<text x="854" y="346" text-anchor="end" class="num">1.041×</text>
+<text x="936" y="346" text-anchor="end" class="num">24/24</text>
+<circle class="seed" cx="447.28" cy="341" r="2.3" fill="#808080"><title>Seed 7400 · 1.00485×</title></circle>
+<circle class="seed" cx="464.71" cy="341" r="2.3" fill="#808080"><title>Seed 7417 · 1.01647×</title></circle>
+<circle class="seed" cx="474.62" cy="341" r="2.3" fill="#808080"><title>Seed 7414 · 1.02308×</title></circle>
+<circle class="seed" cx="478.51" cy="336" r="2.3" fill="#808080"><title>Seed 7416 · 1.02567×</title></circle>
+<circle class="seed" cx="479.54" cy="346" r="2.3" fill="#808080"><title>Seed 7419 · 1.02636×</title></circle>
+<circle class="seed" cx="491.23" cy="341" r="2.3" fill="#808080"><title>Seed 7415 · 1.03415×</title></circle>
+<circle class="seed" cx="495.46" cy="336" r="2.3" fill="#808080"><title>Seed 7406 · 1.03697×</title></circle>
+<circle class="seed" cx="495.94" cy="346" r="2.3" fill="#808080"><title>Seed 7418 · 1.03729×</title></circle>
+<circle class="seed" cx="498.16" cy="341" r="2.3" fill="#808080"><title>Seed 7403 · 1.03877×</title></circle>
+<circle class="seed" cx="498.68" cy="331" r="2.3" fill="#808080"><title>Seed 7405 · 1.03912×</title></circle>
+<circle class="seed" cx="500.34" cy="351" r="2.3" fill="#808080"><title>Seed 7401 · 1.04023×</title></circle>
+<circle class="seed" cx="500.44" cy="336" r="2.3" fill="#808080"><title>Seed 7409 · 1.04029×</title></circle>
+<circle class="seed" cx="501.69" cy="346" r="2.3" fill="#808080"><title>Seed 7402 · 1.04112×</title></circle>
+<circle class="seed" cx="508.12" cy="341" r="2.3" fill="#808080"><title>Seed 7411 · 1.04541×</title></circle>
+<circle class="seed" cx="509.73" cy="336" r="2.3" fill="#808080"><title>Seed 7423 · 1.04648×</title></circle>
+<circle class="seed" cx="510.21" cy="346" r="2.3" fill="#808080"><title>Seed 7407 · 1.04681×</title></circle>
+<circle class="seed" cx="513.08" cy="331" r="2.3" fill="#808080"><title>Seed 7408 · 1.04872×</title></circle>
+<circle class="seed" cx="516.1" cy="341" r="2.3" fill="#808080"><title>Seed 7422 · 1.05073×</title></circle>
+<circle class="seed" cx="516.14" cy="336" r="2.3" fill="#808080"><title>Seed 7420 · 1.05076×</title></circle>
+<circle class="seed" cx="522.39" cy="341" r="2.3" fill="#808080"><title>Seed 7412 · 1.05493×</title></circle>
+<circle class="seed" cx="525.69" cy="336" r="2.3" fill="#808080"><title>Seed 7404 · 1.05713×</title></circle>
+<circle class="seed" cx="526.68" cy="346" r="2.3" fill="#808080"><title>Seed 7413 · 1.05779×</title></circle>
+<circle class="seed" cx="527.64" cy="341" r="2.3" fill="#808080"><title>Seed 7410 · 1.05843×</title></circle>
+<circle class="seed" cx="531.22" cy="336" r="2.3" fill="#808080"><title>Seed 7421 · 1.06082×</title></circle>
+<path d="M501.06 325v32" class="median"/>
+<path d="M24 366H936" class="grid"/>
+<text x="166" y="397" text-anchor="end" class="num">256</text>
+<text x="854" y="397" text-anchor="end" class="num">1.013×</text>
+<text x="936" y="397" text-anchor="end" class="num">22/24</text>
+<circle class="seed" cx="310.4" cy="392" r="2.3" fill="#808080"><title>Seed 7407 · 0.91360×</title></circle>
+<circle class="seed" cx="352.82" cy="392" r="2.3" fill="#808080"><title>Seed 7400 · 0.94188×</title></circle>
+<circle class="seed" cx="440.63" cy="392" r="2.3" fill="#808080"><title>Seed 7406 · 1.00042×</title></circle>
+<circle class="seed" cx="441.93" cy="387" r="2.3" fill="#808080"><title>Seed 7422 · 1.00129×</title></circle>
+<circle class="seed" cx="450.46" cy="392" r="2.3" fill="#808080"><title>Seed 7412 · 1.00698×</title></circle>
+<circle class="seed" cx="450.57" cy="387" r="2.3" fill="#808080"><title>Seed 7411 · 1.00705×</title></circle>
+<circle class="seed" cx="451.4" cy="397" r="2.3" fill="#808080"><title>Seed 7419 · 1.00760×</title></circle>
+<circle class="seed" cx="452.43" cy="382" r="2.3" fill="#808080"><title>Seed 7410 · 1.00829×</title></circle>
+<circle class="seed" cx="454.31" cy="402" r="2.3" fill="#808080"><title>Seed 7421 · 1.00954×</title></circle>
+<circle class="seed" cx="456.82" cy="392" r="2.3" fill="#808080"><title>Seed 7405 · 1.01121×</title></circle>
+<circle class="seed" cx="458.88" cy="387" r="2.3" fill="#808080"><title>Seed 7408 · 1.01259×</title></circle>
+<circle class="seed" cx="459.11" cy="397" r="2.3" fill="#808080"><title>Seed 7409 · 1.01274×</title></circle>
+<circle class="seed" cx="459.47" cy="382" r="2.3" fill="#808080"><title>Seed 7413 · 1.01298×</title></circle>
+<circle class="seed" cx="460.39" cy="402" r="2.3" fill="#808080"><title>Seed 7401 · 1.01359×</title></circle>
+<circle class="seed" cx="460.84" cy="378" r="2.3" fill="#808080"><title>Seed 7417 · 1.01389×</title></circle>
+<circle class="seed" cx="461.64" cy="392" r="2.3" fill="#808080"><title>Seed 7402 · 1.01443×</title></circle>
+<circle class="seed" cx="462.22" cy="406" r="2.3" fill="#808080"><title>Seed 7420 · 1.01482×</title></circle>
+<circle class="seed" cx="463.84" cy="387" r="2.3" fill="#808080"><title>Seed 7403 · 1.01589×</title></circle>
+<circle class="seed" cx="467.38" cy="392" r="2.3" fill="#808080"><title>Seed 7415 · 1.01825×</title></circle>
+<circle class="seed" cx="468.98" cy="387" r="2.3" fill="#808080"><title>Seed 7416 · 1.01932×</title></circle>
+<circle class="seed" cx="469.36" cy="397" r="2.3" fill="#808080"><title>Seed 7418 · 1.01957×</title></circle>
+<circle class="seed" cx="470.53" cy="382" r="2.3" fill="#808080"><title>Seed 7423 · 1.02035×</title></circle>
+<circle class="seed" cx="473.67" cy="392" r="2.3" fill="#808080"><title>Seed 7404 · 1.02245×</title></circle>
+<circle class="seed" cx="475.68" cy="387" r="2.3" fill="#808080"><title>Seed 7414 · 1.02379×</title></circle>
+<path d="M459.29 376v32" class="median"/>
+<text x="24" y="435" class="num">14.79M</text>
+<text x="166" y="435" text-anchor="end" class="num">512</text>
+<text x="854" y="435" text-anchor="end" class="num">1.018×</text>
+<text x="936" y="435" text-anchor="end" class="num">24/24</text>
+<circle class="seed" cx="447.93" cy="430" r="2.3" fill="#808080"><title>Seed 7407 · 1.00529×</title></circle>
+<circle class="seed" cx="449.74" cy="425" r="2.3" fill="#808080"><title>Seed 7415 · 1.00649×</title></circle>
+<circle class="seed" cx="451.44" cy="435" r="2.3" fill="#808080"><title>Seed 7408 · 1.00763×</title></circle>
+<circle class="seed" cx="454.47" cy="430" r="2.3" fill="#808080"><title>Seed 7410 · 1.00965×</title></circle>
+<circle class="seed" cx="455.66" cy="425" r="2.3" fill="#808080"><title>Seed 7423 · 1.01044×</title></circle>
+<circle class="seed" cx="459.5" cy="430" r="2.3" fill="#808080"><title>Seed 7414 · 1.01300×</title></circle>
+<circle class="seed" cx="460.79" cy="425" r="2.3" fill="#808080"><title>Seed 7412 · 1.01386×</title></circle>
+<circle class="seed" cx="462.64" cy="435" r="2.3" fill="#808080"><title>Seed 7405 · 1.01510×</title></circle>
+<circle class="seed" cx="463.41" cy="420" r="2.3" fill="#808080"><title>Seed 7404 · 1.01561×</title></circle>
+<circle class="seed" cx="465.13" cy="430" r="2.3" fill="#808080"><title>Seed 7406 · 1.01675×</title></circle>
+<circle class="seed" cx="466.53" cy="425" r="2.3" fill="#808080"><title>Seed 7401 · 1.01769×</title></circle>
+<circle class="seed" cx="467.27" cy="440" r="2.3" fill="#808080"><title>Seed 7402 · 1.01818×</title></circle>
+<circle class="seed" cx="467.84" cy="435" r="2.3" fill="#808080"><title>Seed 7420 · 1.01856×</title></circle>
+<circle class="seed" cx="469.54" cy="420" r="2.3" fill="#808080"><title>Seed 7403 · 1.01969×</title></circle>
+<circle class="seed" cx="469.7" cy="444" r="2.3" fill="#808080"><title>Seed 7419 · 1.01980×</title></circle>
+<circle class="seed" cx="469.79" cy="430" r="2.3" fill="#808080"><title>Seed 7421 · 1.01986×</title></circle>
+<circle class="seed" cx="469.94" cy="416" r="2.3" fill="#808080"><title>Seed 7417 · 1.01996×</title></circle>
+<circle class="seed" cx="470.01" cy="425" r="2.3" fill="#808080"><title>Seed 7411 · 1.02001×</title></circle>
+<circle class="seed" cx="472.69" cy="440" r="2.3" fill="#808080"><title>Seed 7416 · 1.02180×</title></circle>
+<circle class="seed" cx="474.41" cy="435" r="2.3" fill="#808080"><title>Seed 7409 · 1.02294×</title></circle>
+<circle class="seed" cx="476.52" cy="430" r="2.3" fill="#808080"><title>Seed 7418 · 1.02435×</title></circle>
+<circle class="seed" cx="478.64" cy="425" r="2.3" fill="#808080"><title>Seed 7422 · 1.02576×</title></circle>
+<circle class="seed" cx="481.19" cy="435" r="2.3" fill="#808080"><title>Seed 7400 · 1.02746×</title></circle>
+<circle class="seed" cx="486.32" cy="430" r="2.3" fill="#808080"><title>Seed 7413 · 1.03088×</title></circle>
+<path d="M467.56 414v32" class="median"/>
+<text x="166" y="473" text-anchor="end" class="num">1024</text>
+<text x="854" y="473" text-anchor="end" class="num">1.024×</text>
+<text x="936" y="473" text-anchor="end" class="num">24/24</text>
+<circle class="seed" cx="462.33" cy="468" r="2.3" fill="#808080"><title>Seed 7421 · 1.01489×</title></circle>
+<circle class="seed" cx="463.82" cy="463" r="2.3" fill="#808080"><title>Seed 7402 · 1.01588×</title></circle>
+<circle class="seed" cx="464.06" cy="473" r="2.3" fill="#808080"><title>Seed 7412 · 1.01604×</title></circle>
+<circle class="seed" cx="468.21" cy="468" r="2.3" fill="#808080"><title>Seed 7417 · 1.01880×</title></circle>
+<circle class="seed" cx="470.29" cy="463" r="2.3" fill="#808080"><title>Seed 7401 · 1.02019×</title></circle>
+<circle class="seed" cx="470.33" cy="473" r="2.3" fill="#808080"><title>Seed 7415 · 1.02022×</title></circle>
+<circle class="seed" cx="471.85" cy="458" r="2.3" fill="#808080"><title>Seed 7410 · 1.02123×</title></circle>
+<circle class="seed" cx="471.92" cy="478" r="2.3" fill="#808080"><title>Seed 7413 · 1.02128×</title></circle>
+<circle class="seed" cx="472.12" cy="454" r="2.3" fill="#808080"><title>Seed 7403 · 1.02141×</title></circle>
+<circle class="seed" cx="473.0" cy="468" r="2.3" fill="#808080"><title>Seed 7418 · 1.02200×</title></circle>
+<circle class="seed" cx="475.35" cy="463" r="2.3" fill="#808080"><title>Seed 7400 · 1.02356×</title></circle>
+<circle class="seed" cx="476.45" cy="473" r="2.3" fill="#808080"><title>Seed 7422 · 1.02430×</title></circle>
+<circle class="seed" cx="476.91" cy="458" r="2.3" fill="#808080"><title>Seed 7411 · 1.02460×</title></circle>
+<circle class="seed" cx="477.18" cy="478" r="2.3" fill="#808080"><title>Seed 7414 · 1.02479×</title></circle>
+<circle class="seed" cx="478.05" cy="468" r="2.3" fill="#808080"><title>Seed 7416 · 1.02536×</title></circle>
+<circle class="seed" cx="480.34" cy="454" r="2.3" fill="#808080"><title>Seed 7409 · 1.02689×</title></circle>
+<circle class="seed" cx="480.97" cy="463" r="2.3" fill="#808080"><title>Seed 7404 · 1.02731×</title></circle>
+<circle class="seed" cx="481.61" cy="473" r="2.3" fill="#808080"><title>Seed 7420 · 1.02774×</title></circle>
+<circle class="seed" cx="484.93" cy="468" r="2.3" fill="#808080"><title>Seed 7405 · 1.02996×</title></circle>
+<circle class="seed" cx="486.17" cy="463" r="2.3" fill="#808080"><title>Seed 7419 · 1.03078×</title></circle>
+<circle class="seed" cx="487.6" cy="473" r="2.3" fill="#808080"><title>Seed 7423 · 1.03173×</title></circle>
+<circle class="seed" cx="502.06" cy="468" r="2.3" fill="#808080"><title>Seed 7406 · 1.04138×</title></circle>
+<circle class="seed" cx="529.6" cy="468" r="2.3" fill="#808080"><title>Seed 7407 · 1.05973×</title></circle>
+<circle class="seed" cx="585.69" cy="468" r="2.3" fill="#808080"><title>Seed 7408 · 1.09713×</title></circle>
+<path d="M476.68 452v32" class="median"/>
+<path d="M24 501H936" class="grid"/>
+<text x="24" y="532">SDPA training seconds ÷ joint training seconds</text>
+<text x="936" y="532" text-anchor="end" class="sub">Above 1.00× favors joint backward</text>
+</svg>

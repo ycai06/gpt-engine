@@ -10,11 +10,16 @@ import torch
 import triton
 
 from .data import SHA, batch, corpus
-from .long_study import telemetry
+from .long_study import telemetry as gpu_telemetry
 from .mixed_report import COLUMNS, LENGTHS, MAIN, PACKED, SIZES, load_trials
 from .model import GPT, Config
 from .step import TrainingStep
 from .train import loss_on
+
+
+def telemetry():
+    uuid = str(torch.cuda.get_device_properties(torch.cuda.current_device()).uuid)
+    return gpu_telemetry(uuid if uuid.startswith("GPU-") else "GPU-" + uuid)
 
 
 def trial(data, validation, seed, width, layers, length, mode, steps, deadline, *, evaluate=None):

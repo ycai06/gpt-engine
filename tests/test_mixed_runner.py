@@ -176,7 +176,8 @@ class MixedRunnerTests(unittest.TestCase):
         runner.time.monotonic.side_effect = [10, 11, 15, 19]
         runner.TrainingStep.return_value.return_value.item.return_value = 2.0
         runner.torch.stack.return_value.mean.return_value.item.return_value = 1.75
-        runner.telemetry.return_value = {"celsius": 68, "watts": 150, "free_mib": 2400}
+        runner.torch.cuda.get_device_properties.return_value.uuid = "abc"
+        runner.gpu_telemetry.return_value = {"celsius": 68, "watts": 150, "free_mib": 2400}
         result = runner.trial(
             "training", ["validation"], 42, 128, 4, 512, "flash-packed-bf16", 2000, 19
         )
@@ -185,4 +186,4 @@ class MixedRunnerTests(unittest.TestCase):
         self.assertEqual(runner.TrainingStep.call_args.args[-1], "flash-packed")
         self.assertEqual(runner.TrainingStep.call_args.kwargs, {"graph": True, "bf16": True})
         self.assertEqual(runner.batch.call_args.args[2:], (4, 512, "cuda"))
-        runner.telemetry.assert_called_once()
+        runner.gpu_telemetry.assert_called_once_with("GPU-abc")

@@ -1,5 +1,69 @@
 # Reproducing the experiments
 
+## Joint backward and Tensor Layout Lab
+
+Run from a full Git checkout. The [study](reports/JOINT.md) distinguishes training, graph replay, numerical controls and the offline proofs. To inspect the released evidence without a GPU or third-party packages, use Python 3.12 or 3.14.
+
+```sh
+(cd reports && sha256sum -c SHA256SUMS)
+python3 -S -m engine.flash_source
+python3 -S -m engine.flash_ownership
+python3 -S -m engine.verify_attention
+python3 -S -m engine.verify_joint
+python3 -S -m engine.joint_uncertainty
+python3 -S -m engine.joint_report reports/joint-main.jsonl --expected-seeds 24
+for suite in flash_source flash_ownership joint_report joint_evidence joint_uncertainty verify_attention; do
+    python3 -S -m unittest discover -s tests -p "test_$suite.py" || exit 1
+done
+```
+
+### Solver replay
+
+Fetch the [December 11 revision](https://github.com/ycai06/tensor-layout-lab/tree/ec2be261e609f02112d609866519f6f7f7571eb8) and set up a separate environment once. Existing installations can skip the downloads. The last command runs offline, regenerates and replays the obligations and checks the published witnesses. See [proof details](reports/LAYOUT_PROOF.md) to retain individual SMT queries.
+
+```sh
+mkdir -p build
+lab="$PWD/build/layoutlab-pin"
+git clone https://github.com/ycai06/tensor-layout-lab.git "$lab"
+git -C "$lab" checkout --detach ec2be261e609f02112d609866519f6f7f7571eb8
+python3.14 -m venv build/solver
+build/solver/bin/python -m pip install -r "$lab/requirements.txt"
+LAB_ROOT="$lab" PYTHON=build/solver/bin/python scripts/check-layout.sh
+```
+
+### RTX 5080 replay
+
+Use the CUDA environment below with matching Python development headers, Triton 3.6.0 and nvidia-smi. If the headers live outside the compiler search path, add their directories to CPATH. The system used Python 3.14 and PyTorch 2.11.0+cu130. Run serially with a fresh directory. The timing runners create files exclusively. The legacy kernel and original graph warmup are loaded by digest from Git revision 02afaf2. A shallow checkout must fetch that commit first.
+
+```sh
+py=.venv/bin/python
+mkdir -p runs
+out=$(mktemp -d "$PWD/runs/replay.XXXXXX")
+nvidia-smi
+"$py" "$lab/research/attention_gradients.py" --device cpu
+"$py" "$lab/research/attention_gradients.py" --device cuda
+"$py" -m engine.stride_replay --device cpu > "$out/stride-cpu.json"
+"$py" -m engine.stride_replay --device cuda > "$out/stride-gpu.json"
+"$py" -m unittest discover -s tests -p test_flash.py -v
+"$py" -m unittest discover -s tests -p test_joint_cuda.py -v
+"$py" -m engine.launch_sweep "$out/launch-sweep.jsonl" --seed 7100 --rounds 21
+"$py" -m engine.attention_race "$out/attention-race.jsonl" --seed 7300 --rounds 101
+"$py" -m engine.attention_race "$out/attention-tails.jsonl" --seed 7350 --rounds 101 --tails
+```
+
+The training commands use the pinned corpus described below. Allow several hours. The minute limits stop collection at chunk boundaries and do not guarantee completion. Add `--resume` to the first command for an incomplete clean prefix. Keep the same study settings. Use a new output file to retry the follow-up. Its first phase depends on the measured loss gaps, so a local run can have a different number of trials.
+
+```sh
+"$py" -m engine.joint_study "$out/joint-main.jsonl" --start 7400 --seeds 24 --steps 12000 --minutes 550
+python3 -S -m engine.joint_report "$out/joint-main.jsonl" --expected-seeds 24
+CUBLAS_WORKSPACE_CONFIG=:4096:8 "$py" -m engine.joint_followup "$out/joint-followup.jsonl" --input "$out/joint-main.jsonl" --minutes 180
+python3 -S -c 'import sys; from engine.verify_joint import check; check(*sys.argv[1:])' "$out/joint-main.jsonl" "$out/joint-followup.jsonl"
+"$py" -m engine.joint_study "$out/joint-current.jsonl" --current-step --start 7400 --seeds 1 --minutes 35
+python3 -S -m engine.joint_report "$out/joint-current.jsonl" --expected-seeds 1
+"$py" -m engine.joint_study "$out/joint-7402.jsonl" --current-step --start 7402 --seeds 1 --minutes 27
+python3 -S -m engine.joint_report "$out/joint-7402.jsonl" --expected-seeds 1
+```
+
 ## CPU demo and checks
 
 Use Python 3.12 or 3.14. The demo and its CPU test use synthetic data. The training CLI fetches [a pinned GITenberg snapshot](https://github.com/GITenberg/The-Complete-Works-of-William-Shakespeare_100/blob/c6728ea4a6edd5f1bfabd31324dbd509b2c6f29a/100-0.txt) on first use and checks the SHA-256 in [data.py](engine/data.py). A local copy belongs at `data/100-0.txt`.
