@@ -1,0 +1,223 @@
+{
+  "device": "NVIDIA GeForce RTX 5080",
+  "torch": "2.11.0+cu130",
+  "seed": 47,
+  "rows": [
+    {
+      "length": 1,
+      "view": "packed",
+      "max_output_error": 9.510183796024307e-08,
+      "max_gradient_error": 3.471548026823257e-08
+    },
+    {
+      "length": 1,
+      "view": "correct",
+      "max_output_error": 9.510183796024307e-08,
+      "max_gradient_error": 3.471548026823257e-08
+    },
+    {
+      "length": 1,
+      "view": "missing-three",
+      "max_output_error": 9.510183796024307e-08,
+      "max_gradient_error": 3.471548026823257e-08
+    },
+    {
+      "length": 2,
+      "view": "packed",
+      "max_output_error": 2.746600655544919e-07,
+      "max_gradient_error": 1.332735166670318e-08
+    },
+    {
+      "length": 2,
+      "view": "correct",
+      "max_output_error": 2.746600655544919e-07,
+      "max_gradient_error": 1.332735166670318e-08
+    },
+    {
+      "length": 2,
+      "view": "missing-three",
+      "max_output_error": 0.7890479397598831,
+      "max_gradient_error": 0.009332896883292864
+    },
+    {
+      "length": 17,
+      "view": "packed",
+      "max_output_error": 5.171699090089632e-07,
+      "max_gradient_error": 1.6182514187390856e-09
+    },
+    {
+      "length": 17,
+      "view": "correct",
+      "max_output_error": 5.171699090089632e-07,
+      "max_gradient_error": 1.6182514187390856e-09
+    },
+    {
+      "length": 17,
+      "view": "missing-three",
+      "max_output_error": 2.435868455761972,
+      "max_gradient_error": 0.0016662308527759552
+    },
+    {
+      "length": 31,
+      "view": "packed",
+      "max_output_error": 5.048194027246211e-07,
+      "max_gradient_error": 5.915059547311093e-10
+    },
+    {
+      "length": 31,
+      "view": "correct",
+      "max_output_error": 5.048194027246211e-07,
+      "max_gradient_error": 5.915059547311093e-10
+    },
+    {
+      "length": 31,
+      "view": "missing-three",
+      "max_output_error": 2.679798652159827,
+      "max_gradient_error": 0.0012107606880323112
+    },
+    {
+      "length": 32,
+      "view": "packed",
+      "max_output_error": 6.574770186063006e-07,
+      "max_gradient_error": 6.138402569743367e-10
+    },
+    {
+      "length": 32,
+      "view": "correct",
+      "max_output_error": 6.574770186063006e-07,
+      "max_gradient_error": 6.138402569743367e-10
+    },
+    {
+      "length": 32,
+      "view": "missing-three",
+      "max_output_error": 2.299769115959979,
+      "max_gradient_error": 0.0010680185250684046
+    },
+    {
+      "length": 33,
+      "view": "packed",
+      "max_output_error": 6.890281998295222e-07,
+      "max_gradient_error": 6.156249797049582e-10
+    },
+    {
+      "length": 33,
+      "view": "correct",
+      "max_output_error": 6.890281998295222e-07,
+      "max_gradient_error": 6.156249797049582e-10
+    },
+    {
+      "length": 33,
+      "view": "missing-three",
+      "max_output_error": 1.9900706783441886,
+      "max_gradient_error": 0.0008881979652939175
+    },
+    {
+      "length": 63,
+      "view": "packed",
+      "max_output_error": 4.748338690019338e-07,
+      "max_gradient_error": 4.2603434191948453e-10
+    },
+    {
+      "length": 63,
+      "view": "correct",
+      "max_output_error": 4.748338690019338e-07,
+      "max_gradient_error": 4.2603434191948453e-10
+    },
+    {
+      "length": 63,
+      "view": "missing-three",
+      "max_output_error": 3.4255816423794667,
+      "max_gradient_error": 0.0006345985332003081
+    },
+    {
+      "length": 64,
+      "view": "packed",
+      "max_output_error": 5.381246702684805e-07,
+      "max_gradient_error": 3.798498372803048e-10
+    },
+    {
+      "length": 64,
+      "view": "correct",
+      "max_output_error": 5.381246702684805e-07,
+      "max_gradient_error": 3.798498372803048e-10
+    },
+    {
+      "length": 64,
+      "view": "missing-three",
+      "max_output_error": 2.3267159873610734,
+      "max_gradient_error": 0.0006132590927794937
+    },
+    {
+      "length": 65,
+      "view": "packed",
+      "max_output_error": 6.027280439191429e-07,
+      "max_gradient_error": 5.00317574479367e-10
+    },
+    {
+      "length": 65,
+      "view": "correct",
+      "max_output_error": 6.027280439191429e-07,
+      "max_gradient_error": 5.00317574479367e-10
+    },
+    {
+      "length": 65,
+      "view": "missing-three",
+      "max_output_error": 3.324462447621652,
+      "max_gradient_error": 0.000568839185386952
+    },
+    {
+      "length": 127,
+      "view": "packed",
+      "max_output_error": 5.420127261457353e-07,
+      "max_gradient_error": 2.444846450329742e-10
+    },
+    {
+      "length": 127,
+      "view": "correct",
+      "max_output_error": 5.420127261457353e-07,
+      "max_gradient_error": 2.444846450329742e-10
+    },
+    {
+      "length": 127,
+      "view": "missing-three",
+      "max_output_error": 2.2460875756158907,
+      "max_gradient_error": 0.000342577539401832
+    },
+    {
+      "length": 129,
+      "view": "packed",
+      "max_output_error": 5.220891267088135e-07,
+      "max_gradient_error": 1.9431322910846809e-10
+    },
+    {
+      "length": 129,
+      "view": "correct",
+      "max_output_error": 5.220891267088135e-07,
+      "max_gradient_error": 1.9431322910846809e-10
+    },
+    {
+      "length": 129,
+      "view": "missing-three",
+      "max_output_error": 2.2290518199846083,
+      "max_gradient_error": 0.0002811875720589438
+    },
+    {
+      "length": 513,
+      "view": "packed",
+      "max_output_error": 5.326934409133344e-07,
+      "max_gradient_error": 1.0904244437189188e-10
+    },
+    {
+      "length": 513,
+      "view": "correct",
+      "max_output_error": 5.326934409133344e-07,
+      "max_gradient_error": 1.0904244437189188e-10
+    },
+    {
+      "length": 513,
+      "view": "missing-three",
+      "max_output_error": 1.8111515376753027,
+      "max_gradient_error": 4.6667876661709696e-05
+    }
+  ]
+}

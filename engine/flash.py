@@ -67,6 +67,7 @@ def _backward(
     B: tl.constexpr,
     KV: tl.constexpr,
     H: tl.constexpr = 0,
+    TRANSPOSE_KV: tl.constexpr = False,
 ):
     # Each program owns its output rows. Two traversals avoid atomic adds.
     base, qbase, obase = _row_bases(T, H)
@@ -88,17 +89,27 @@ def _backward(
         do = _read(DO, obase, i, T, D, os)
         lse = tl.load(L + base + i, i < T, 0.0)
         delta = tl.load(Delta + obase + i * os, i < T, 0.0)
-        scores = tl.dot(q, tl.trans(k), input_precision="ieee") * (D**-0.5)
-        valid = (i[:, None] < T) & (i[:, None] >= j[None, :])
-        p = tl.where(valid, tl.exp(scores - lse[:, None]), 0.0)
-        dp = tl.dot(do, tl.trans(v), input_precision="ieee")
-        ds = p * (dp - delta[:, None]) * (D**-0.5)
-        ds = ds.to(q.dtype)
-        if KV:
-            grad += tl.dot(tl.trans(ds), q, input_precision="ieee")
-            dv += tl.dot(tl.trans(p.to(do.dtype)), do, input_precision="ieee")
+        # Orient the key/value tile as (key, query), avoiding two transposes.
+        if TRANSPOSE_KV:
+            scores = tl.dot(k, tl.trans(q), input_precision="ieee") * (D**-0.5)
+            valid = (i[None, :] < T) & (i[None, :] >= j[:, None])
+            p = tl.where(valid, tl.exp(scores - lse[None, :]), 0.0)
+            dp = tl.dot(v, tl.trans(do), input_precision="ieee")
+            ds = (p * (dp - delta[None, :]) * (D**-0.5)).to(q.dtype)
+            grad += tl.dot(ds, q, input_precision="ieee")
+            dv += tl.dot(p.to(do.dtype), do, input_precision="ieee")
         else:
-            grad += tl.dot(ds, k, input_precision="ieee")
+            scores = tl.dot(q, tl.trans(k), input_precision="ieee") * (D**-0.5)
+            valid = (i[:, None] < T) & (i[:, None] >= j[None, :])
+            p = tl.where(valid, tl.exp(scores - lse[:, None]), 0.0)
+            dp = tl.dot(do, tl.trans(v), input_precision="ieee")
+            ds = p * (dp - delta[:, None]) * (D**-0.5)
+            ds = ds.to(q.dtype)
+            if KV:
+                grad += tl.dot(tl.trans(ds), q, input_precision="ieee")
+                dv += tl.dot(tl.trans(p.to(do.dtype)), do, input_precision="ieee")
+            else:
+                grad += tl.dot(ds, k, input_precision="ieee")
     idx = (qbase + rows[:, None] * qs) * D + tl.arange(0, D)[None, :]
     if KV:
         tl.store(DK + idx, grad, rows[:, None] < T)
@@ -113,6 +124,27 @@ def _delta(O, DO, Delta, N: tl.constexpr, D: tl.constexpr):
     out = _read(O, 0, rows, N, D)
     do = _read(DO, 0, rows, N, D)
     tl.store(Delta + rows, tl.sum(out.to(tl.float32) * do.to(tl.float32), 1), rows < N)
+
+
+@triton.jit
+def _joint(
+    Q,
+    K,
+    V,
+    L,
+    Delta,
+    DO,
+    DQ,
+    DK,
+    DV,
+    T: tl.constexpr,
+    D: tl.constexpr,
+    B: tl.constexpr,
+    H: tl.constexpr,
+):
+    # KV visits the suffix, Q visits the prefix. Combined work is uniform.
+    _backward(Q, K, V, L, Delta, DO, DQ, DK, DV, T, D, B, True, H, True)
+    _backward(Q, K, V, L, Delta, DO, DQ, DK, DV, T, D, B, False, H)
 
 
 class _Flash(torch.autograd.Function):
@@ -157,8 +189,8 @@ class _Flash(torch.autograd.Function):
                 grads = packed_grad.unbind(2)
             else:
                 grads = tuple(torch.empty_like(x) for x in (q, k, v))
-            for kv in (False, True):
-                _backward[ctx.grid](
+            if ctx.packed_heads and q.dtype == torch.bfloat16 and q.shape[-1] == 32:
+                _joint[ctx.grid](
                     q,
                     k,
                     v,
@@ -169,17 +201,39 @@ class _Flash(torch.autograd.Function):
                     lse.shape[-1],
                     q.shape[-1],
                     ctx.block,
-                    kv,
                     ctx.packed_heads,
-                    num_stages=1,
+                    num_warps=4,
+                    num_stages=3,
                 )
+            else:
+                for kv in (False, True):
+                    _backward[ctx.grid](
+                        q,
+                        k,
+                        v,
+                        lse,
+                        delta,
+                        do,
+                        *grads,
+                        lse.shape[-1],
+                        q.shape[-1],
+                        ctx.block,
+                        kv,
+                        ctx.packed_heads,
+                        num_stages=1,
+                    )
         return (packed_grad, None, None) if ctx.packed_heads else grads
 
 
 def _supported(x, heads):
     # Launch one grid row per batch/head pair and use signed 32-bit element offsets.
+    # Masked tail lanes still evaluate offsets. Bound a fully padded launch
+    # even when the last physical row is earlier and its lanes never load.
+    t = x.shape[1] if x.ndim == 5 else x.shape[2]
+    padded = x.shape[0] * heads * triton.cdiv(t, 64) * 64 * x.shape[-1] * (3 if x.ndim == 5 else 1)
     return (
         x.is_cuda
+        and padded <= 2**31
         and x.dtype in (torch.float32, torch.bfloat16)
         and x.is_contiguous()
         and not x.is_neg()
