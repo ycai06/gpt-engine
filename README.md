@@ -77,3 +77,7 @@ The training loop uses PyTorch embeddings, linear layers, loss and AdamW. The [C
 ## Scope
 
 One desktop GPU, small byte-level Transformers, and one contiguous Shakespeare split. Validation windows are reused and the target was selected after exploratory runs. This is a systems exercise with AI-assisted development. It does not establish a universal batch size, text quality, or speedup. The corpus and model weights are excluded from this repository.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
